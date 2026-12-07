@@ -1,0 +1,5 @@
+# Streamlit Community Cloud runtime only.
+# Training, notebook, report, API, and test dependencies remain in /requirements.txt.
+streamlit==1.65.0
+pandas==2.3.3
+plotly==7.2.0

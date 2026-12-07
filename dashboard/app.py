@@ -185,4 +185,12 @@ elif page == "Findings & downloads":
         ("Measured model metrics (CSV)", ROOT / "reports/metrics/model_metrics.csv", "text/csv"),
     ]:
         if path.exists(): st.download_button(label, path.read_bytes(), file_name=path.name, mime=mime)
+    st.subheader("Open research evidence")
+    repo = "https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence"
+    links = st.columns(4)
+    links[0].link_button("Executed notebooks", f"{repo}/tree/main/notebooks", width="stretch")
+    links[1].link_button("GitHub source", repo, width="stretch")
+    links[2].link_button("Scientific audit", f"{repo}/blob/main/docs/FINAL_SCIENTIFIC_AUDIT.md", width="stretch")
+    links[3].link_button("Model evaluation", f"{repo}/blob/main/docs/MODEL_EVALUATION.md", width="stretch")
+    st.caption("The report, presentation, and measured metrics download directly from this public deployment; supporting evidence opens in the public GitHub repository.")
     st.markdown("<div class='audit-note'>Use the report and presentation for assessed findings. The dashboard is an exploratory interface over the same generated artifacts.</div>", unsafe_allow_html=True)
