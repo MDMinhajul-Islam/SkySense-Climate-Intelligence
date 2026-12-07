@@ -1,0 +1,25 @@
+{
+  "target": "temperature_celsius",
+  "horizon_days": 1,
+  "model": "lstm_14day_sequence",
+  "partition": "test",
+  "n": 3596,
+  "train_seconds": 5.578350000000228,
+  "epochs": 4,
+  "parameters": 5537,
+  "device": "cpu",
+  "sequence_days": 14,
+  "features": [
+    "temperature_celsius",
+    "precip_mm",
+    "humidity",
+    "pressure_mb",
+    "wind_kph"
+  ],
+  "mae": 1.5304872470952413,
+  "rmse": 2.4901596744631527,
+  "mse": 6.200895204322434,
+  "r2": 0.851965889038782,
+  "smape": 8.695896268953671,
+  "mase": 0.8879988151087299
+}

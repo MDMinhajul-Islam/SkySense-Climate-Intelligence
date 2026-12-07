@@ -1,0 +1,42 @@
+{
+  "before": {
+    "rows": 170928,
+    "literal_missing": 0
+  },
+  "after_rows": 170511,
+  "rows_removed": 417,
+  "invalid_timestamps_removed": 0,
+  "duplicate_location_date_rows_reviewed": 834,
+  "physical_range_violations_set_missing": {
+    "latitude": 0,
+    "longitude": 0,
+    "temperature_celsius": 1,
+    "wind_kph": 1,
+    "gust_kph": 1,
+    "pressure_mb": 12,
+    "precip_mm": 0,
+    "humidity": 0,
+    "cloud": 0,
+    "visibility_km": 0,
+    "uv_index": 0,
+    "moon_illumination": 0,
+    "air_quality_Carbon_Monoxide": 1,
+    "air_quality_Ozone": 0,
+    "air_quality_Nitrogen_dioxide": 0,
+    "air_quality_Sulphur_dioxide": 1,
+    "air_quality_PM2.5": 0,
+    "air_quality_PM10": 2
+  },
+  "remaining_missing": {
+    "temperature_celsius": 1,
+    "wind_kph": 1,
+    "pressure_mb": 12,
+    "gust_kph": 1,
+    "air_quality_Carbon_Monoxide": 1,
+    "air_quality_Sulphur_dioxide": 1,
+    "air_quality_PM10": 2
+  },
+  "infinite_values_replaced": 0,
+  "unmapped_continent_rows": 893,
+  "daily_semantics": "latest API snapshot per location and calendar date"
+}

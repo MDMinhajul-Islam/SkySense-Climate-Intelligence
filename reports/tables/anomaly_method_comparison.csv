@@ -1,0 +1,10 @@
+method,feature,flagged,evaluated
+isolation_forest,multivariate,750,75000
+seasonal_location_MAD,temperature_celsius,387,75000
+seasonal_location_MAD,precip_mm,3515,75000
+seasonal_location_MAD,humidity,491,75000
+seasonal_location_MAD,wind_kph,820,75000
+seasonal_location_MAD,pressure_mb,236,75000
+seasonal_location_MAD,visibility_km,180,75000
+seasonal_location_MAD,air_quality_PM2.5,1051,75000
+seasonal_location_MAD,air_quality_PM10,1430,75000
