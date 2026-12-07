@@ -11,4 +11,4 @@
 - [x] Streamlit localhost smoke test (`200 ok`)
 - [x] Report, 14 executed notebooks, and 20-slide validated presentation
 - [x] 13 automated tests passing; 40% package coverage, 91–93% on feature/model cores
-- [ ] GitHub publication requires refreshed GitHub CLI authentication
+- [x] Published to GitHub with a clean three-part local/remote history
