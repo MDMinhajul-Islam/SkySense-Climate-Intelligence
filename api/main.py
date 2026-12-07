@@ -11,12 +11,24 @@ ROOT = Path(__file__).resolve().parents[1]
 app = FastAPI(title="SkySense Climate Intelligence API", version="1.0.0")
 
 
+def prediction_artifact() -> Path | None:
+    """Prefer full local Parquet, with the tracked reviewer CSV as fallback."""
+    candidates = (
+        ROOT / "data/processed/test_predictions.parquet",
+        ROOT / "reports/metrics/test_predictions.csv",
+    )
+    return next((path for path in candidates if path.exists()), None)
+
+
 @lru_cache
 def predictions() -> pd.DataFrame:
-    path = ROOT / "data/processed/test_predictions.parquet"
-    if not path.exists():
-        raise RuntimeError("Research artifacts are unavailable; run the pipeline")
-    return pd.read_parquet(path)
+    path = prediction_artifact()
+    if path is None:
+        raise RuntimeError(
+            "Research artifacts are unavailable; restore reports/metrics/test_predictions.csv "
+            "or run the pipeline to generate data/processed/test_predictions.parquet"
+        )
+    return pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path)
 
 
 class ForecastResponse(BaseModel):
@@ -35,7 +47,7 @@ class ForecastResponse(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "artifacts_available": (ROOT / "data/processed/test_predictions.parquet").exists()}
+    return {"status": "ok", "artifacts_available": prediction_artifact() is not None}
 
 
 @app.get("/metadata")

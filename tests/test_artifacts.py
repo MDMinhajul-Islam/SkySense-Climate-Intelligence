@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_research_artifacts_are_internally_consistent():
     metrics = pd.read_csv(ROOT / "reports/metrics/model_metrics.csv")
-    predictions = pd.read_parquet(ROOT / "data/processed/test_predictions.parquet")
+    # This tracked CSV is the reviewer/CI contract; local Parquet is optional.
+    predictions = pd.read_csv(ROOT / "reports/metrics/test_predictions.csv")
 
     assert len(metrics) == 74
     assert set(metrics["horizon_days"]) == {1, 3, 7}

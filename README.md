@@ -48,7 +48,7 @@ streamlit run dashboard\app.py
 uvicorn api.main:app --reload
 ```
 
-The dashboard reads generated artifacts only; it does not retrain models. A full local run uses ignored Parquet files; a clean clone automatically uses the tracked reviewer samples and predictions, with clear provenance labels. The API exposes `/health`, `/metadata`, `/locations`, and `/forecast`. Forecast responses are explicitly labeled retrospective held-out predictions, not live operational forecasts.
+The dashboard reads generated artifacts only; it does not retrain models. A full local run uses ignored Parquet files; a clean clone automatically uses the tracked reviewer samples and predictions, with clear provenance labels. The API uses the same full-Parquet/maintained-CSV fallback and exposes `/health`, `/metadata`, `/locations`, and `/forecast`. Forecast responses are explicitly labeled retrospective held-out predictions, not live operational forecasts.
 
 ## Repository map
 
