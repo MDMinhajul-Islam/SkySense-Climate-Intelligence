@@ -1,0 +1,60 @@
+# Live deployment
+
+Verified on 8 December 2026.
+
+## Public application
+
+- URL: <https://skysense-climate-intelligence.streamlit.app/>
+- Hosting: Streamlit Community Cloud, free tier
+- GitHub source: <https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence>
+- Repository/branch: `MDMinhajul-Islam/SkySense-Climate-Intelligence`, `main`
+- Entry point: `dashboard/app.py`
+- Python: 3.11, selected explicitly during deployment
+- Automatic updates: enabled through the repository connection; changes pushed to `main` are detected by Community Cloud
+
+## Startup and dependencies
+
+Community Cloud starts the application from the repository root and resolves `dashboard/requirements.txt`, which contains only Streamlit, pandas, and Plotly. Training, notebook, API, deep-learning, and report-generation packages remain in the main reproducibility environment and are not installed for the dashboard. No Linux system packages, secrets, Kaggle credentials, raw-data download, GPU, or startup training are required.
+
+The application loads tracked reviewer artifacts from the repository. Full ignored Parquet files are optional local research outputs and are not required by the public deployment.
+
+Official references:
+
+- [Community Cloud deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+- [Application dependencies](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)
+- [Resource limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)
+- [Status and platform limitations](https://docs.streamlit.io/deploy/streamlit-community-cloud/status)
+
+## Browser verification
+
+The authenticated deployment tab and a separate unauthenticated browser session were used to verify the live application. The unauthenticated session opened the research overview directly without a sign-in prompt.
+
+| Workflow | Live evidence verified |
+|---|---|
+| Research overview | Headline test table, measured RMSE values, sample sizes, reporting-coverage chart, and retrospective-use caveats rendered. |
+| Dataset and data quality | Pinned version 1106, 170,928 rows, SHA-256 provenance, cleaning decisions, physical-range chart, and location-coverage chart rendered. |
+| Weather exploration | Variable, continent, and date controls rendered; changing temperature to precipitation updated distribution units to `mm (snapshot)` and refreshed the geographic map. |
+| Anomaly detection | Isolation Forest and multi-method review controls, 750-point anomaly map, and review table rendered with the unlabeled-event caveat. |
+| Climate analysis | Monthly continental temperature curves rendered with the 29-month, non-attribution limitation. |
+| Environmental intelligence | Pooled/within-location controls, weather-pollutant matrix, PM2.5 map, source-unit caveat, and non-causal interpretation rendered. |
+| Forecasting results | Target, horizon, and location selectors rendered; temperature and precipitation views showed held-out observations, ensemble predictions, and 90% intervals with explicit retrospective labeling. |
+| Model benchmarking | Temperature RMSE chart rendered separately from precipitation; persistence, rolling mean, Ridge, Random Forest, HistGradientBoosting, and validation-weighted ensemble results were available with unit-correct axes. |
+| Explainable AI | Permutation and SHAP controls both rendered measured feature-importance charts; compact-LSTM training history and separate-population caveat rendered. |
+| Research findings and downloads | Executive findings, report, presentation, and measured-metrics download controls rendered; notebook, source, scientific-audit, and model-evaluation links were present. |
+
+Additional checks:
+
+- Plotly charts exposed zoom, pan, reset, fullscreen, and PNG controls.
+- Geographic maps rendered for weather, anomaly, and environmental views.
+- Forecast target selection updated the plot and units without model training.
+- Report, presentation, and model-metrics download buttons were activated successfully in the public application.
+- A 390×844 responsive viewport retained navigation, research content, tables, and chart controls; metric-value contrast was then hardened explicitly in the application CSS.
+- No startup exception, missing-artifact message, broken control, authentication requirement, or model-training delay was observed.
+
+## Hosting limitations
+
+Community Cloud is a free assessment-compatible service. Streamlit documents shared, changeable resource limits (approximately 0.078–2 CPU cores, 690 MB–2.7 GB memory, and up to 50 GB storage as of its published limits), possible throttling, and United States hosting. The service is appropriate for reviewer access, not an operational forecasting SLA. The application therefore uses compact tracked artifacts and caching and makes no live-weather, emergency, or long-term climate-attribution claim.
+
+## Attribution
+
+This deployment preserves the PM Accelerator Basic and Advanced Data Science Assessment attribution and identifies the work as an independent assessment by Md. Minhajul Islam; no sponsorship or endorsement is implied.

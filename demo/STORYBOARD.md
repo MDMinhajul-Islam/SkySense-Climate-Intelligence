@@ -9,6 +9,6 @@
 | 1:05–1:20 | Actual Forecasting laboratory and Explainable AI workflows | Retrospective intervals, matched LSTM comparison and population boundary |
 | 1:20–1:40 | Actual Climate, Environmental and Explainable AI workflows | Seasonality, air quality, SHAP, permutation importance and attribution caveat |
 | 1:40–1:52 | Actual public GitHub source, notebooks, successful Actions run, and dashboard downloads | Reproducibility and assessed deliverables |
-| 1:52–1:58 | Closing title card | Developer, repository and PM Accelerator attribution |
+| 1:52–1:58 | Closing title card with verified public dashboard and repository URLs | Developer, live reviewer access and PM Accelerator attribution |
 
-All dashboard frames are captured from the local Streamlit application at 1920×1080. The public deployment is not shown because Streamlit OAuth authorization was not granted; no live URL is fabricated.
+All dashboard frames are captured from the verified public Streamlit Community Cloud deployment at 1920×1080. The closing card shows `skysense-climate-intelligence.streamlit.app`.

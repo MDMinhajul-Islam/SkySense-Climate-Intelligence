@@ -27,7 +27,7 @@ let frame = 0;
 function titleCard(closing = false) {
   const kicker = closing ? "PM Accelerator · Basic and Advanced Data Science Assessment" : "Professional research demonstration";
   const footer = closing
-    ? "github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence"
+    ? "skysense-climate-intelligence.streamlit.app · github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence"
     : "Synthetic narration · Actual measured results · Retrospective research only";
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     *{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:#f7faf9;color:#182833;font-family:Arial,sans-serif;overflow:hidden}

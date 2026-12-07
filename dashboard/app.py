@@ -22,6 +22,7 @@ h2,h3 {font-weight:600; letter-spacing:-.015em; color:var(--ink)}
 [data-testid="stSidebar"] {background:#eef2f3; border-right:1px solid var(--rule)}
 [data-testid="stMetric"] {background:transparent; border-top:2px solid var(--ink); padding:.7rem 0 0 0}
 [data-testid="stMetricLabel"] {color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-size:.72rem}
+[data-testid="stMetricValue"] {color:var(--ink) !important}
 .audit-note {border-left:3px solid var(--rust); padding:.7rem 1rem; color:var(--muted); background:#f7f3f0}
 .eyebrow {text-transform:uppercase; letter-spacing:.12em; color:var(--blue); font-weight:700; font-size:.72rem}
 hr {border:none; border-top:1px solid var(--rule); margin:1.4rem 0}

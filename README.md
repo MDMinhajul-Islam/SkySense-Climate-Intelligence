@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/actions/workflows/ci.yml)
 
+**Live research dashboard:** [skysense-climate-intelligence.streamlit.app](https://skysense-climate-intelligence.streamlit.app/)
+
 SkySense is an evidence-first global weather forecasting and climate-intelligence research platform. It turns the daily-updated [Global Weather Repository](https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository) into a reproducible chain of validated data, leakage-safe features, classical and deep-learning forecasts, anomaly detection, explainability, a dashboard, an API, notebooks, and research deliverables.
 
 ## Snapshot and headline results
@@ -42,6 +44,8 @@ python -m pytest --cov=skysense --cov-report=term-missing
 `configs/fast.json` reproduces the assessed run on ordinary hardware. `configs/research.json` increases model/search budgets. All random components use seed 42, training-only preprocessing, calendar-aligned lag construction, and date-based validation/test boundaries.
 
 ## Run the interfaces
+
+The public dashboard is deployed from `main` on Streamlit Community Cloud using `dashboard/app.py`, Python 3.11, and the lightweight `dashboard/requirements.txt` dependency set. It reads tracked reviewer artifacts and performs no startup training.
 
 ```powershell
 streamlit run dashboard\app.py

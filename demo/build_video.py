@@ -159,7 +159,7 @@ Verified from generated artifacts on 8 December 2026.
 
 ## Evidence verification
 
-- Browser capture: {len(frames)} actual 1920×1080 frames from the local Streamlit dashboard and public GitHub evidence, sampled at 2 FPS over 118 seconds.
+- Browser capture: {len(frames)} actual 1920×1080 frames from the public Streamlit Community Cloud dashboard and public GitHub evidence, sampled at 2 FPS over 118 seconds.
 - Subtitles: {subtitle_entries} synchronized entries from 00:00:00.000 through 00:01:58.000.
 - Narration: Windows synthetic text-to-speech; no developer voice imitation.
 - Audio quality: narration is loudness-normalized to a -16 LUFS target with a -1.5 dB true-peak ceiling.
@@ -170,7 +170,7 @@ Verified from generated artifacts on 8 December 2026.
 
 ## Deployment status
 
-The public Streamlit deployment was not available because OAuth authorization was not granted. The recording therefore uses the verified local dashboard, as permitted by the production brief. No live URL is shown or fabricated.
+The recording uses the public Streamlit Community Cloud dashboard at `https://skysense-climate-intelligence.streamlit.app/`. The closing card shows this verified live URL.
 
 ## Encoder details
 

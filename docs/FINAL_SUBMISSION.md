@@ -2,6 +2,8 @@
 
 Submission date: 8 December 2026.
 
+Live dashboard: <https://skysense-climate-intelligence.streamlit.app/>
+
 ## Primary artifacts
 
 - `reports/SkySense_Climate_Intelligence_Report.pdf` — 14-page final research report.
@@ -24,3 +26,7 @@ streamlit run dashboard\app.py
 ```
 
 The tracked reviewer artifacts support the dashboard without the ignored raw CSV or generated full Parquet files. Reproducing measured training results requires downloading the pinned source snapshot and running the documented pipeline.
+
+## Live reviewer access
+
+The Streamlit Community Cloud deployment follows `main` automatically and starts `dashboard/app.py` with Python 3.11. The public application uses `dashboard/requirements.txt` and tracked files under `reports/reviewer/`, `reports/metrics/`, `reports/tables/`, `reports/`, and `presentation/`; it does not require Kaggle credentials, the raw dataset, ignored local Parquet files, GPU hardware, or model retraining. Deployment and browser verification evidence is recorded in `docs/LIVE_DEPLOYMENT.md`.
