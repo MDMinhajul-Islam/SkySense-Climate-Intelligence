@@ -1,0 +1,18 @@
+{
+  "seed": 42,
+  "targets": ["temperature_celsius", "precip_mm"],
+  "horizons": [1, 3, 7],
+  "lags": [1, 2, 3, 7, 14, 30],
+  "rolling_windows": [3, 7, 14, 30],
+  "validation_days": 60,
+  "test_days": 60,
+  "max_train_rows": 100000,
+  "random_forest_estimators": 120,
+  "hist_gradient_iterations": 150,
+  "permutation_rows": 3000,
+  "anomaly_sample_rows": 75000,
+  "deep_learning_epochs": 4,
+  "deep_learning_max_sequences": 30000,
+  "mode": "fast"
+}
+

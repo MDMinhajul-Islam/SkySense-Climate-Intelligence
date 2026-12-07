@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.buildtmp/
+.presentation-build/
+.pdf-review/
+.chart-data-*/
+.ipynb_checkpoints/
+.env
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+models/*.joblib
+models/*.pt
+experiments/runs/
+reports/tmp/
+archive (3).zip
+presentation/SkySense_Research_Presentation.pptx
+presentation/SkySense_Research_Presentation_v2.pptx
+*.log
+.DS_Store
+Thumbs.db
+

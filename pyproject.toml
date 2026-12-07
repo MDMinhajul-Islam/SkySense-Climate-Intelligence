@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skysense-climate-intelligence"
+version = "1.0.0"
+description = "Reproducible global weather forecasting and climate intelligence research platform"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = "MIT"
+authors = [{name = "Md. Minhajul Islam"}]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+pythonpath = ["src"]
+
+
+[tool.coverage.run]
+source = ["skysense"]
+branch = true
+
