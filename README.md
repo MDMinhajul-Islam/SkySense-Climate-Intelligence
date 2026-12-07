@@ -2,9 +2,15 @@
 
 [![CI](https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/actions/workflows/ci.yml)
 
-**Live research dashboard:** [skysense-climate-intelligence.streamlit.app](https://skysense-climate-intelligence.streamlit.app/)
+Md. Minhajul Islam · PM Accelerator Data Science Technical Assessment, Weather Trend Forecasting
 
-SkySense is an evidence-first global weather forecasting and climate-intelligence research platform. It turns the daily-updated [Global Weather Repository](https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository) into a reproducible chain of validated data, leakage-safe features, classical and deep-learning forecasts, anomaly detection, explainability, a dashboard, an API, notebooks, and research deliverables.
+This study addresses both assessment tracks. It uses the [Global Weather Repository](https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository/code) to evaluate temperature and precipitation forecasts at 1, 3, and 7 days and analyze weather, air quality, anomalies, and regional patterns.
+
+- [Final research report](reports/SkySense_Climate_Intelligence_Report.pdf)
+- [Watch the 1:58 assessment demo](https://raw.githubusercontent.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/main/demo/SkySense_Climate_Intelligence_Final_Demo.mp4) · [Silent edition](demo/SkySense_Climate_Intelligence_No_Voice.mp4) · [Narration script](demo/NARRATION_SCRIPT.md)
+- [Assessment evidence by requirement](docs/ASSESSMENT_CHECKLIST.md) · [Executed notebooks](notebooks/) · [Python source](src/skysense/) · [Measured results and figures](reports/) · [Requirements](requirements.txt)
+
+The demo shows held-out results and walks through the Python source for cleaning, temporal features, and ensemble weighting. It uses disclosed synthetic English narration and burned-in English subtitles.
 
 ## Snapshot and headline results
 
@@ -43,16 +49,23 @@ python -m pytest --cov=skysense --cov-report=term-missing
 
 `configs/fast.json` reproduces the assessed run on ordinary hardware. `configs/research.json` increases model/search budgets. All random components use seed 42, training-only preprocessing, calendar-aligned lag construction, and date-based validation/test boundaries.
 
-## Run the interfaces
+## Methods and advanced analyses
 
-The public dashboard is deployed from `main` on Streamlit Community Cloud using `dashboard/app.py`, Python 3.11, and the lightweight `dashboard/requirements.txt` dependency set. It reads tracked reviewer artifacts and performs no startup training.
+The pipeline parses the source `last_updated` timestamp and keeps the latest record for each location and calendar date. Physically invalid values become missing, missing forecast targets are excluded, and global forecasts use train-fitted median imputation. Ridge also uses train-fitted standardization. Calendar-aligned features prevent missing dates from becoming false lags, and rolling windows exclude future observations. Target dates reserve the final 60 days for test and the prior 60 days for validation.
+
+Persistence and a rolling mean provide basic baselines. Ridge, Random Forest, and HistGradientBoosting share target-specific global test populations. Validation RMSE determines model selection and ensemble weights, while validation residuals calibrate prediction intervals. ETS and ARIMA are separate single-location experiments. The compact LSTM is supplementary and uses its own matched baseline.
+
+The notebooks cover temperature and precipitation distributions, trends and correlations, robust seasonal outliers and Isolation Forest, continental seasonality, weather–pollutant associations, permutation importance and SHAP, and country and continent comparisons with mapped sampling locations.
+
+## Optional dashboard
+
+The [optional research viewer](https://skysense-climate-intelligence.streamlit.app/) reads tracked reviewer artifacts. The report, notebooks and measured results are available directly from this repository.
 
 ```powershell
 streamlit run dashboard\app.py
-uvicorn api.main:app --reload
 ```
 
-The dashboard reads generated artifacts only; it does not retrain models. A full local run uses ignored Parquet files; a clean clone automatically uses the tracked reviewer samples and predictions, with clear provenance labels. The API uses the same full-Parquet/maintained-CSV fallback and exposes `/health`, `/metadata`, `/locations`, and `/forecast`. Forecast responses are explicitly labeled retrospective held-out predictions, not live operational forecasts.
+A clean clone uses tracked reviewer samples and predictions. A full local research run can also use the generated Parquet files. [Deployment notes](docs/LIVE_DEPLOYMENT.md)
 
 ## Repository map
 
@@ -68,8 +81,6 @@ experiments/       lightweight run manifests
 reports/           metrics, figures, Markdown, and final PDF report
 docs/              methodology, model card, data dictionary, and audit trail
 dashboard/         Streamlit research explorer
-api/               FastAPI prediction-artifact service
-presentation/      editable research deck and source
 tests/             data, leakage, model, interval, API, and artifact checks
 ```
 
@@ -85,7 +96,7 @@ tests/             data, leakage, model, interval, API, and artifact checks
 ## Deliverables
 
 - `reports/SkySense_Climate_Intelligence_Report.pdf` — final 14-page audited research report
-- `presentation/SkySense_Research_Presentation.pptx` — editable 20-slide presentation with notes and native charts
+- [Supplementary research presentation](presentation/SkySense_Research_Presentation.pptx) — existing deck, including a historical screenshot of the earlier dashboard
 - `docs/ASSESSMENT_CHECKLIST.md` — traceability from requested components to evidence
 - `docs/MODEL_CARD.md` and `docs/KNOWN_LIMITATIONS.md` — intended use, risks, and boundaries
 - `reports/metrics/model_metrics.csv` and `data/processed/test_predictions.parquet` — auditable measured outputs

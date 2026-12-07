@@ -10,7 +10,7 @@ Verified from generated artifacts on 8 December 2026.
 
 ## Evidence verification
 
-- Browser capture: 236 actual 1920×1080 frames from the public Streamlit Community Cloud dashboard and public GitHub evidence, sampled at 2 FPS over 118 seconds.
+- Visual evidence: 236 frames at 1920×1080, using recorded dashboard results and excerpts rendered from the actual repository source. The code walkthrough runs from 1:40 to 1:52.
 - Subtitles: 26 synchronized entries from 00:00:00.000 through 00:01:58.000.
 - Narration: Windows synthetic text-to-speech; no developer voice imitation.
 - Audio quality: narration is loudness-normalized to a -16 LUFS target with a -1.5 dB true-peak ceiling.
@@ -25,8 +25,8 @@ The recording uses the public Streamlit Community Cloud dashboard at `https://sk
 
 ## Encoder details
 
-Voiced video stream: `Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 275 kb/s, 30 fps, 30 tbr, 15360 tbn (default)`
+Voiced video stream: `Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 227 kb/s, 30 fps, 30 tbr, 15360 tbn (default)`
 
-Voiced audio stream: `Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 167 kb/s (default)`
+Voiced audio stream: `Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 175 kb/s (default)`
 
-No-voice video stream: `Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 275 kb/s, 30 fps, 30 tbr, 15360 tbn (default)`
+No-voice video stream: `Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 227 kb/s, 30 fps, 30 tbr, 15360 tbn (default)`

@@ -10,11 +10,10 @@ const root = path.resolve(here, "..");
 const frameDir = path.join(here, "build", "frames");
 const buildRoot = path.join(root, "demo", "build");
 if (!frameDir.startsWith(buildRoot)) throw new Error("Unsafe frame output path");
-fs.rmSync(frameDir, { recursive: true, force: true });
+const refreshSourceOnly = process.argv.includes("--refresh-source");
 fs.mkdirSync(frameDir, { recursive: true });
 
 const baseUrl = process.env.SKYSENSE_DASHBOARD_URL || "http://127.0.0.1:8765";
-const repo = "https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence";
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const context = await browser.newContext({
   viewport: { width: 1920, height: 1080 },
@@ -50,11 +49,12 @@ async function capture(seconds, animate = null) {
   }
 }
 
-async function dashboardPage(name) {
+async function dashboardPage(name, subsection) {
   if (!page.url().startsWith(baseUrl)) {
     await page.goto(baseUrl, { waitUntil: "networkidle", timeout: 60000 });
   }
-  await page.getByText(name, { exact: true }).first().click();
+  await page.getByTestId("stSidebar").getByText(name, { exact: true }).click();
+  if (subsection) await page.getByText(subsection, { exact: true }).first().click();
   await page.waitForTimeout(1000);
   await page.evaluate(() => window.scrollTo(0, 0));
 }
@@ -63,28 +63,45 @@ async function slowScroll(i, count) {
   if (i > count * 0.35) await page.evaluate(() => window.scrollBy(0, 45));
 }
 
-async function safeGoto(url, fallbackHtml) {
-  try {
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
-    await page.waitForTimeout(2000);
-  } catch {
-    await page.setContent(fallbackHtml, { waitUntil: "domcontentloaded" });
+async function captureSource() {
+  const excerpts = [
+    ["data.py", 117, 144, "Parsing and consolidating the weather snapshots"],
+    ["features.py", 17, 31, "Chronological splits and exact calendar joins"],
+    ["models.py", 122, 137, "Ensemble weights from validation RMSE"],
+  ];
+  for (const [file, first, last, title] of excerpts) {
+    const lines = fs.readFileSync(path.join(root, "src", "skysense", file), "utf8").split(/\r?\n/);
+    const code = lines.slice(first - 1, last).map((line, index) =>
+      String(first + index).padStart(3) + "  " + line
+    ).join("\n").replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+    const codeFont = last - first > 20 ? "21px/1.23" : "23px/1.5";
+    await page.setContent(`<!doctype html><meta charset=utf-8><body style="margin:50px 84px;background:#fbfcfc;color:#182833;font:28px Arial"><h1 style="font-size:44px">${title}</h1><p>src/skysense/${file}</p><pre style="background:#edf2f5;padding:24px;font:${codeFont} Consolas;white-space:pre-wrap">${code}</pre>`);
+    await capture(4);
   }
+}
+
+if (refreshSourceOnly) {
+  if (!fs.existsSync(path.join(frameDir, "frame_00235.jpg"))) throw new Error("Existing 118-second capture required");
+  frame = 200;
+  await captureSource();
+  await browser.close();
+  if (frame !== 224) throw new Error("Source segment must end at 112 seconds");
+  process.exit(0);
 }
 
 await page.setContent(titleCard(false), { waitUntil: "domcontentloaded" });
 await capture(8);
 
 await page.goto(baseUrl, { waitUntil: "networkidle", timeout: 60000 });
-await dashboardPage("Dataset & quality");
+await dashboardPage("Data cleaning and preprocessing");
 await capture(17, slowScroll);
 
-await dashboardPage("Global weather explorer");
+await dashboardPage("Exploratory data analysis");
 await capture(8, slowScroll);
-await dashboardPage("Anomaly investigation");
+await dashboardPage("Anomaly detection");
 await capture(7, slowScroll);
 
-await dashboardPage("Model benchmarking");
+await dashboardPage("Forecasting and ensemble results", "Model comparison");
 await capture(14, slowScroll);
 try {
   await page.getByLabel("Target").click();
@@ -94,29 +111,20 @@ try {
 await page.evaluate(() => window.scrollTo(0, 0));
 await capture(11, slowScroll);
 
-await dashboardPage("Forecasting laboratory");
+await dashboardPage("Forecasting and ensemble results", "Held-out predictions");
 await capture(10, slowScroll);
-await dashboardPage("Explainable AI");
+await dashboardPage("Feature importance");
 await capture(5, slowScroll);
 
-await dashboardPage("Climate & seasonal patterns");
+await dashboardPage("Climate and environmental analysis", "Seasonal patterns");
 await capture(7, slowScroll);
-await dashboardPage("Environmental intelligence");
+await dashboardPage("Climate and environmental analysis", "Weather and air quality");
 await capture(7, slowScroll);
-await dashboardPage("Explainable AI");
+await dashboardPage("Feature importance");
 try { await page.getByText("SHAP", { exact: true }).click(); await page.waitForTimeout(700); } catch {}
 await capture(6, slowScroll);
 
-const sourceFallback = `<pre style="font:20px Consolas;padding:55px;white-space:pre-wrap">${fs.readFileSync(path.join(root, "src", "skysense", "pipeline.py"), "utf8").replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</pre>`;
-await safeGoto(`${repo}/blob/main/src/skysense/pipeline.py`, sourceFallback);
-await capture(4, slowScroll);
-await safeGoto(`${repo}/tree/main/notebooks`, `<h1>Fourteen executed research notebooks</h1>`);
-await capture(3, slowScroll);
-await safeGoto(`${repo}/actions/runs/47926583382`, `<h1>GitHub Actions · successful cross-platform verification</h1>`);
-await capture(3, slowScroll);
-await page.goto(baseUrl, { waitUntil: "networkidle", timeout: 60000 });
-await dashboardPage("Findings & downloads");
-await capture(2);
+await captureSource();
 
 await page.setContent(titleCard(true), { waitUntil: "domcontentloaded" });
 await capture(6);

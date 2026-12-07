@@ -25,9 +25,15 @@ Official references:
 - [Resource limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)
 - [Status and platform limitations](https://docs.streamlit.io/deploy/streamlit-community-cloud/status)
 
-## Browser verification
+## Assessment viewer and mobile contrast
 
-The authenticated deployment tab and a separate unauthenticated browser session were used to verify the live application. The unauthenticated session opened the research overview directly without a sign-in prompt.
+The assessment viewer groups nine research topics. Forecasts and benchmarks share one section, climate and air quality share another, and geographic analysis has its own section. The report and video are the primary reviewer materials.
+
+At 390 px with browser dark appearance, the earlier sidebar rendered text as `rgb(250, 250, 250)` over a CSS-forced `rgb(238, 242, 243)` background (approximately 1.08:1 contrast). The CSS override changed the sidebar background independently of Streamlit's foreground and widget colors. The root `.streamlit/config.toml` now applies a consistent light theme to both surfaces and controls. The dashboard uses native sidebar and form components, wrapping plot headings, horizontal legends, and appropriately sized mobile page headings. [Before screenshot](evidence/mobile-before.png)
+
+## Initial deployment verification
+
+The following observations describe the initial release before the assessment navigation was grouped. The unauthenticated session opened the overview directly.
 
 | Workflow | Live evidence verified |
 |---|---|

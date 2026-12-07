@@ -159,7 +159,7 @@ Verified from generated artifacts on 8 December 2026.
 
 ## Evidence verification
 
-- Browser capture: {len(frames)} actual 1920×1080 frames from the public Streamlit Community Cloud dashboard and public GitHub evidence, sampled at 2 FPS over 118 seconds.
+- Visual evidence: {len(frames)} frames at 1920×1080, using recorded dashboard results and excerpts rendered from the actual repository source. The code walkthrough runs from 1:40 to 1:52.
 - Subtitles: {subtitle_entries} synchronized entries from 00:00:00.000 through 00:01:58.000.
 - Narration: Windows synthetic text-to-speech; no developer voice imitation.
 - Audio quality: narration is loudness-normalized to a -16 LUFS target with a -1.5 dB true-peak ceiling.

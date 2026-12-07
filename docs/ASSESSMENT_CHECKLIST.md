@@ -1,25 +1,18 @@
-# Assessment traceability
+# Weather Trend Forecasting assessment evidence
 
-| Requirement | Verified artifact |
+| Track and requirement | Evidence |
 |---|---|
-| Cleaning and missing values | `src/skysense/data.py`, `reports/tables/cleaning_report.json` |
-| Last-updated time series | `date` derived from `last_updated`, run manifest |
-| Temperature and precipitation EDA | `reports/figures/temperature_precipitation_distributions.png` |
-| Basic and advanced forecasting | `reports/metrics/model_metrics.csv` |
-| Anomaly detection | `data/processed/anomaly_results.parquet` |
-| Ensemble and intervals | model metadata and test predictions |
-| Climate patterns | seasonal and latitude tables |
-| Air quality | environmental associations table |
-| Feature importance | permutation and SHAP tables |
-| Spatial analysis | country table and global map |
-| Dashboard | `dashboard/app.py` |
-| Report | PDF and Markdown under `reports/` |
-| Presentation | editable PPTX under `presentation/` |
-| Tests | `tests/` and coverage output |
-| Cross-platform API import | packaged `api` module, CI import from `$RUNNER_TEMP`, `tests/test_imports.py` |
-| Unit-safe benchmark visuals | separate temperature (°C) and precipitation (mm) MAE/RMSE figures |
-| Validation-only selection audit | `validation_selected_test_performance.csv`, exploratory test-minimum table labeled non-selective |
-| Geographic mapping audit | zero unmapped retained rows; reviewed alias table in `src/skysense/data.py` |
-| Matched LSTM baseline | LSTM and persistence on identical 3,596-row sequence test population plus loss curve |
-| Clean-clone dashboard | tracked reviewer samples, explicit fallback loader, missing-artifact tests |
-| Final scientific audit | `FINAL_SCIENTIFIC_AUDIT.md` |
+| Dataset provenance | [Pinned snapshot profile and SHA-256](../reports/tables/dataset_profile.json) identify Kaggle version 1106, 170,928 original observations, and the source timestamp semantics. |
+| Basic · Missing values, outliers, normalization | [Cleaning code](../src/skysense/data.py) and [cleaning audit](../reports/tables/cleaning_report.json) document schema validation, deduplication, physical-range flags and missingness. [Model pipelines](../src/skysense/models.py) fit median imputation on training rows and standardize Ridge inputs. |
+| Basic · Trends, patterns, correlations, and temperature and precipitation plots | [EDA notebook](../notebooks/03_exploratory_data_analysis.ipynb), [distributions](../reports/figures/temperature_precipitation_distributions.png), [temperature and coverage time series](../reports/figures/global_temperature_timeseries.png), and [Spearman correlations](../reports/tables/spearman_correlation_matrix.csv). |
+| Basic · Use last-updated and evaluate a baseline | [Data cleaning](../src/skysense/data.py) derives location/date snapshots from `last_updated`. [Temporal features and splits](../src/skysense/features.py) use calendar-aligned lags and target-date partitions. [Baseline notebook](../notebooks/06_baseline_and_statistical_models.ipynb) covers persistence and statistical experiments. [Metrics](../reports/metrics/model_metrics.csv) report target-specific errors and scores. |
+| Advanced · Anomaly and outlier analysis | [Anomaly notebook](../notebooks/04_anomaly_detection.ipynb), [method comparison](../reports/tables/anomaly_method_comparison.csv), and [review map](../reports/figures/anomaly_review_map.png) cover seasonal MAD and Isolation Forest. Flags identify cases for review. Ground-truth event labels are unavailable. |
+| Advanced · Multiple models and an ensemble | [Evaluation notebook](../notebooks/10_model_evaluation.ipynb), [validation-selected test table](../reports/metrics/validation_selected_test_performance.csv), and [ensemble comparison](../reports/tables/ensemble_comparison.csv). The ensemble uses inverse validation RMSE. At one day, the temperature ensemble achieves 2.656 °C versus 3.325 °C for persistence and 2.636 °C for HistGradientBoosting. The one-day precipitation ensemble achieves 1.073 mm RMSE. The statistical and LSTM experiments have separate evaluation populations. |
+| Advanced · Climate and regional variation | [Climate notebook](../notebooks/11_climate_analysis.ipynb), [seasonal patterns](../reports/tables/seasonal_patterns.csv), and [latitude patterns](../reports/tables/latitude_patterns.csv). The approximately 29-month record supports seasonal and available-period analysis. Defensible long-term climate-change attribution requires more evidence. |
+| Advanced · Air quality and weather correlations | [Environmental notebook](../notebooks/12_environmental_analysis.ipynb) and [association table](../reports/tables/environmental_associations.csv) distinguish pooled Spearman from within-location Pearson correlations. These are observational associations. |
+| Advanced · Multiple feature-importance methods | [Explainability notebook](../notebooks/14_explainable_ai.ipynb), [permutation importance](../reports/metrics/permutation_feature_importance.csv), and [SHAP summaries](../reports/metrics/shap_feature_importance.csv). |
+| Advanced · Spatial patterns and country/continent comparisons | [Spatial notebook](../notebooks/13_geospatial_analysis.ipynb), [country summary](../reports/tables/country_geospatial_summary.csv), [continental seasonality](../reports/figures/continent_seasonality.png), and [map](../reports/figures/global_temperature_map.png). Coverage and sample counts qualify geographic comparisons. |
+| Submission · Mission, report, public repository, README, requirements | The [report](../reports/SkySense_Climate_Intelligence_Report.pdf) includes the [official PM Accelerator mission](https://www.pmaccelerator.io/) and independent-assessment attribution. The [README](../README.md) and [requirements](../requirements.txt) support reproduction from the [public repository](https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence). |
+| Submission · 1–2 minute recorded code and results demonstration | [118-second video](https://raw.githubusercontent.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/main/demo/SkySense_Climate_Intelligence_Final_Demo.mp4), [narration](../demo/NARRATION_SCRIPT.md), and [storyboard](../demo/STORYBOARD.md). |
+
+See the [scientific audit](FINAL_SCIENTIFIC_AUDIT.md) and [model evaluation notes](MODEL_EVALUATION.md) for expanded checks and limitations.

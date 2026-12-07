@@ -26,9 +26,9 @@ The one-day ensemble reduces temperature RMSE 20.1 percent against persistence, 
 
 Advanced analysis covers seasonal structure, environmental associations, PM2.5 geography, SHAP and permutation importance, spatial patterns, and split-conformal forecast intervals. These tools explain model behavior and uncertainty; they do not prove causality. The roughly 29-month dataset supports weather and seasonal analysis, not long-term climate-change attribution or operational warning services.
 
-## 1:40–1:52 — Source and deliverables
+## 1:40–1:52 — Source code walkthrough
 
-The public repository contains the tested Python pipeline, model training and evaluation modules, fourteen executed notebooks, the fourteen-page report, the twenty-slide presentation, reviewer artifacts, and a successful cross-platform GitHub Actions run.
+The cleaning code parses the update timestamp and keeps one snapshot per location and date. Calendar joins align lags. Validation error sets the ensemble weights.
 
 ## 1:52–1:58 — Closing
 

@@ -38,8 +38,8 @@
   {
     "start": 100,
     "end": 112,
-    "title": "Source and deliverables",
-    "text": "The public repository contains the tested Python pipeline, model training and evaluation modules, fourteen executed notebooks, the fourteen-page report, the twenty-slide presentation, reviewer artifacts, and a successful cross-platform GitHub Actions run."
+    "title": "Source code walkthrough",
+    "text": "The cleaning code parses the update timestamp and keeps one snapshot per location and date. Calendar joins align lags. Validation error sets the ensemble weights."
   },
   {
     "start": 112,
