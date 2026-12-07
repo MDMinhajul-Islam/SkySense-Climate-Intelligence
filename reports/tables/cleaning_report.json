@@ -37,6 +37,6 @@
     "air_quality_PM10": 2
   },
   "infinite_values_replaced": 0,
-  "unmapped_continent_rows": 893,
+  "unmapped_continent_rows": 0,
   "daily_semantics": "latest API snapshot per location and calendar date"
 }

@@ -4,6 +4,9 @@
     "source_file": "GlobalWeatherRepository.csv",
     "source_bytes": 45066643,
     "sha256": "be39946635a451996421eaaacfba0d0b5727c6a599f3a57566f79ec2ac8ecb56",
+    "kaggle_version": 1106,
+    "kaggle_last_updated_utc": "2026-10-13T05:48:05.777Z",
+    "snapshot_identity": "checksum-pinned",
     "observations": 170928,
     "features": 41,
     "columns": [
@@ -227,7 +230,7 @@
       "air_quality_PM10": 2
     },
     "infinite_values_replaced": 0,
-    "unmapped_continent_rows": 893,
+    "unmapped_continent_rows": 0,
     "daily_semantics": "latest API snapshot per location and calendar date"
   },
   "best": [
@@ -235,6 +238,7 @@
       "target": "precip_mm",
       "horizon_days": 1,
       "model": "validation_weighted_ensemble",
+      "selection_basis": "exploratory lowest test RMSE; not used for selection",
       "partition": "test",
       "n": 11335,
       "train_seconds": 0.0,
@@ -257,6 +261,7 @@
       "target": "precip_mm",
       "horizon_days": 3,
       "model": "validation_weighted_ensemble",
+      "selection_basis": "exploratory lowest test RMSE; not used for selection",
       "partition": "test",
       "n": 11360,
       "train_seconds": 0.0,
@@ -279,6 +284,7 @@
       "target": "precip_mm",
       "horizon_days": 7,
       "model": "hist_gradient_boosting",
+      "selection_basis": "exploratory lowest test RMSE; not used for selection",
       "partition": "test",
       "n": 11360,
       "train_seconds": 4.682955700000093,
@@ -301,6 +307,7 @@
       "target": "temperature_celsius",
       "horizon_days": 1,
       "model": "hist_gradient_boosting",
+      "selection_basis": "exploratory lowest test RMSE; not used for selection",
       "partition": "test",
       "n": 11335,
       "train_seconds": 8.540907099999913,
@@ -323,6 +330,7 @@
       "target": "temperature_celsius",
       "horizon_days": 3,
       "model": "validation_weighted_ensemble",
+      "selection_basis": "exploratory lowest test RMSE; not used for selection",
       "partition": "test",
       "n": 11360,
       "train_seconds": 0.0,
@@ -345,6 +353,7 @@
       "target": "temperature_celsius",
       "horizon_days": 7,
       "model": "validation_weighted_ensemble",
+      "selection_basis": "exploratory lowest test RMSE; not used for selection",
       "partition": "test",
       "n": 11360,
       "train_seconds": 0.0,
@@ -1220,7 +1229,7 @@
     "model": "lstm_14day_sequence",
     "partition": "test",
     "n": 3596,
-    "train_seconds": 5.578350000000228,
+    "train_seconds": 6.312798400000247,
     "epochs": 4,
     "parameters": 5537,
     "device": "cpu",
@@ -1237,7 +1246,16 @@
     "mse": 6.200895204322434,
     "r2": 0.851965889038782,
     "smape": 8.695896268953671,
-    "mase": 0.8879988151087299
+    "mase": 0.8879988151087299,
+    "matched_persistence": {
+      "mae": 1.5694104261277813,
+      "rmse": 2.7889161576612556,
+      "mse": 7.778053334464022,
+      "r2": 0.8143143574537908,
+      "smape": 9.126118404313626,
+      "mase": 0.9105823008102671
+    },
+    "relative_rmse_improvement_vs_matched_persistence_percent": 10.712279118804192
   },
   "top_permutation": [
     {

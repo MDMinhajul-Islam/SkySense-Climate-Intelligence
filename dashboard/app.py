@@ -1,162 +1,188 @@
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[1]
-st.set_page_config(page_title="SkySense Climate Intelligence", page_icon="🌍", layout="wide")
+try:  # Package import in tests; local import when Streamlit executes this file directly.
+    from dashboard.data_access import ArtifactUnavailableError, ROOT, load_artifacts
+except ModuleNotFoundError:
+    from data_access import ArtifactUnavailableError, ROOT, load_artifacts
+
+
+st.set_page_config(page_title="SkySense Research Workspace", page_icon="◉", layout="wide")
 st.markdown("""
 <style>
-:root {--sky:#2d7dd2;--ink:#172a3a;--warm:#ef8354;}
-.stApp {background: linear-gradient(180deg,#f7fbff 0,#ffffff 40%);}
-h1,h2,h3 {color:var(--ink)}
-[data-testid="stMetric"] {background:white;border:1px solid #dce8f3;border-radius:12px;padding:14px;}
+:root {--ink:#182833;--muted:#5d6d77;--rule:#d5dde1;--paper:#fbfcfc;--blue:#176b87;--rust:#b55d3d;}
+.stApp {background:var(--paper); color:var(--ink)}
+.block-container {max-width:1420px; padding-top:2.2rem; padding-bottom:4rem}
+h1 {font-family:Georgia,serif; font-weight:600; letter-spacing:-.03em; color:var(--ink); margin-bottom:.15rem}
+h2,h3 {font-weight:600; letter-spacing:-.015em; color:var(--ink)}
+[data-testid="stSidebar"] {background:#eef2f3; border-right:1px solid var(--rule)}
+[data-testid="stMetric"] {background:transparent; border-top:2px solid var(--ink); padding:.7rem 0 0 0}
+[data-testid="stMetricLabel"] {color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-size:.72rem}
+.audit-note {border-left:3px solid var(--rust); padding:.7rem 1rem; color:var(--muted); background:#f7f3f0}
+.eyebrow {text-transform:uppercase; letter-spacing:.12em; color:var(--blue); font-weight:700; font-size:.72rem}
+hr {border:none; border-top:1px solid var(--rule); margin:1.4rem 0}
 </style>
 """, unsafe_allow_html=True)
 
-
-@st.cache_data
-def load_artifacts():
-    required = {
-        "weather": ROOT / "data/processed/weather_daily_snapshots.parquet",
-        "predictions": ROOT / "data/processed/test_predictions.parquet",
-        "anomalies": ROOT / "data/processed/anomaly_results.parquet",
-        "metrics": ROOT / "reports/metrics/model_metrics.csv",
-        "importance": ROOT / "reports/metrics/permutation_feature_importance.csv",
-        "coverage": ROOT / "reports/tables/location_coverage.csv",
-        "environment": ROOT / "reports/tables/environmental_associations.csv",
-    }
-    missing = [str(path) for path in required.values() if not path.exists()]
-    if missing:
-        raise FileNotFoundError("Run the research pipeline first. Missing: " + ", ".join(missing))
-    return {
-        "weather": pd.read_parquet(required["weather"]),
-        "predictions": pd.read_parquet(required["predictions"]),
-        "anomalies": pd.read_parquet(required["anomalies"]),
-        "metrics": pd.read_csv(required["metrics"]),
-        "importance": pd.read_csv(required["importance"]),
-        "coverage": pd.read_csv(required["coverage"]),
-        "environment": pd.read_csv(required["environment"]),
-    }
+COLORS = ["#176b87", "#b55d3d", "#587a68", "#7e6a93", "#c18b3f", "#71828b"]
 
 
-st.title("SkySense Climate Intelligence")
-st.caption("Global weather forecasting, environmental analytics, and explainable machine learning")
+@st.cache_data(show_spinner="Loading verified research artifacts…")
+def artifacts():
+    return load_artifacts()
+
+
+def finish_figure(fig, caption: str | None = None):
+    fig.update_layout(template="plotly_white", colorway=COLORS, font={"family": "Arial", "color": "#182833"},
+                      title_font={"family": "Arial", "size": 18}, margin=dict(l=30, r=25, t=65, b=35),
+                      legend_title_text="")
+    st.plotly_chart(fig, width="stretch")
+    if caption:
+        st.caption(caption)
+
+
 try:
-    data = load_artifacts()
-except FileNotFoundError as exc:
+    data = artifacts()
+except ArtifactUnavailableError as exc:
     st.error(str(exc)); st.stop()
 
-weather = data["weather"]
-metrics = data["metrics"]
-predictions = data["predictions"]
-tabs = st.tabs(["Overview", "Data Quality", "EDA", "Global Map", "Anomalies", "Climate",
-                "Environment", "Forecasting", "Benchmark", "Explainability", "Findings", "About"])
+weather, predictions, metrics = data["weather"], data["predictions"], data["metrics"]
+st.sidebar.markdown("<div class='eyebrow'>SkySense / research release</div>", unsafe_allow_html=True)
+page = st.sidebar.radio("Workspace", [
+    "Research overview", "Dataset & quality", "Global weather explorer", "Anomaly investigation",
+    "Climate & seasonal patterns", "Environmental intelligence", "Forecasting laboratory",
+    "Model benchmarking", "Explainable AI", "Findings & downloads",
+])
+st.sidebar.divider()
+st.sidebar.caption(data["mode"])
+st.sidebar.caption("Snapshot ends 13 Oct 2026 · retrospective research only")
 
-with tabs[0]:
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Daily snapshots", f"{len(weather):,}")
-    c2.metric("Locations", f"{weather.location_id.nunique():,}")
-    c3.metric("Countries / territories", f"{weather.country.nunique():,}")
-    c4.metric("Date coverage", f"{weather.date.min():%Y-%m-%d} to {weather.date.max():%Y-%m-%d}")
-    test = metrics[metrics.partition.eq("test")].sort_values("rmse")
-    st.subheader("Best measured test result by task")
-    st.dataframe(test.groupby(["target", "horizon_days"], as_index=False).first()[
-        ["target", "horizon_days", "model", "n", "mae", "rmse", "r2", "mase"]], use_container_width=True)
-    st.info("Daily records are latest API snapshots per location/date. Results do not represent official meteorological forecasts or long-term climate-change attribution.")
+st.markdown("<div class='eyebrow'>PM Accelerator · Advanced Data Science Assessment</div>", unsafe_allow_html=True)
+st.title(page)
 
-with tabs[1]:
-    profile = json.loads((ROOT / "reports/tables/dataset_profile.json").read_text())
-    cleaning = json.loads((ROOT / "reports/tables/cleaning_report.json").read_text())
-    st.json({"raw_profile": profile, "cleaning": cleaning}, expanded=False)
-    st.subheader("Observation coverage by location")
-    st.dataframe(data["coverage"].sort_values("coverage_percent").head(100), use_container_width=True)
+if page == "Research overview":
+    st.write("A reproducible investigation of global API weather snapshots, leakage-safe multi-horizon forecasting, anomalies, environmental associations, and spatial patterns.")
+    cols = st.columns(4)
+    cols[0].metric("Clean daily snapshots", f"{data['cleaning']['after_rows']:,}")
+    cols[1].metric("Coordinate locations", f"{data['profile']['unique_locations']:,}")
+    cols[2].metric("Source fields", f"{data['profile']['features']}")
+    cols[3].metric("Verified Kaggle version", f"{data['profile'].get('kaggle_version', 'checksum pinned')}")
+    st.markdown("<div class='audit-note'>Records are latest API snapshots per location and calendar date—not daily means, extrema, or precipitation totals. The 29-month period supports weather and seasonal analysis, not climate-change attribution.</div>", unsafe_allow_html=True)
+    st.subheader("Headline evidence")
+    temp = metrics[(metrics.partition.eq("test")) & metrics.target.eq("temperature_celsius")]
+    best = temp.loc[temp.groupby("horizon_days").rmse.idxmin(), ["horizon_days", "model", "n", "mae", "rmse", "r2"]]
+    st.dataframe(best.rename(columns={"horizon_days":"Horizon (days)","model":"Exploratory lowest test RMSE","n":"Test n","mae":"MAE (°C)","rmse":"RMSE (°C)","r2":"R²"}), hide_index=True, width="stretch")
+    st.caption("The table is an exploratory test-set summary. Prospective model selection and ensemble weights use validation data only.")
+    daily = weather.groupby("date", as_index=False).agg(temperature_celsius=("temperature_celsius","mean"), locations=("location_id","nunique"))
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=daily.date, y=daily.temperature_celsius, name="Available-location mean", line={"color":COLORS[1]}))
+    fig.add_trace(go.Scatter(x=daily.date, y=daily.locations, name="Reporting locations", yaxis="y2", line={"color":COLORS[0],"width":1}, fill="tozeroy", opacity=.22))
+    fig.update_layout(title="Temperature context with reporting-location coverage", yaxis_title="Temperature (°C)", yaxis2={"title":"Locations","overlaying":"y","side":"right"})
+    finish_figure(fig, "Sharp pooled changes may reflect which locations reported on a date; this is not an area-weighted global index.")
 
-with tabs[2]:
-    variable = st.selectbox("Variable", ["temperature_celsius", "precip_mm", "humidity", "wind_kph", "pressure_mb"], key="eda_var")
-    continent = st.multiselect("Continent", sorted(weather.continent.unique()), default=sorted(weather.continent.unique()), key="eda_cont")
-    subset = weather[weather.continent.isin(continent)]
-    st.plotly_chart(px.histogram(subset, x=variable, color="continent", marginal="box", nbins=60,
-                                 title=f"{variable.replace('_',' ').title()} distribution"), use_container_width=True)
-    corr_vars = ["temperature_celsius", "precip_mm", "humidity", "wind_kph", "pressure_mb", "air_quality_PM2.5"]
-    st.plotly_chart(px.imshow(subset[corr_vars].corr(method="spearman"), color_continuous_scale="RdBu_r", zmin=-1, zmax=1,
-                              title="Spearman correlation (filtered observations)"), use_container_width=True)
+elif page == "Dataset & quality":
+    p, c = data["profile"], data["cleaning"]
+    left, right = st.columns([1, 1.6])
+    with left:
+        st.subheader("Pinned source snapshot")
+        st.code(f"Kaggle version: {p.get('kaggle_version')}\nPublished: {p.get('kaggle_last_updated_utc')}\nRows: {p['observations']:,}\nSHA-256:\n{p['sha256']}")
+        st.subheader("Cleaning decisions")
+        st.write(f"{c['rows_removed']:,} repeated intraday snapshots consolidated; {sum(c['physical_range_violations_set_missing'].values()):,} physical-range violations set missing; {c['unmapped_continent_rows']:,} continent labels remain unmapped after reviewed translations.")
+    with right:
+        violations = pd.Series(c["physical_range_violations_set_missing"]).sort_values(ascending=True)
+        violations = violations[violations.gt(0)]
+        finish_figure(px.bar(x=violations.values, y=violations.index, orientation="h", title="Physical-range corrections", labels={"x":"Values set missing","y":"Field"}))
+    coverage = data["coverage"]
+    finish_figure(px.histogram(coverage, x="coverage_percent", nbins=30, title="Calendar coverage across locations", labels={"coverage_percent":"Observed calendar coverage (%)"}), f"n={len(coverage):,} coordinate-level locations. Coverage means presence of a daily API snapshot, not station completeness.")
 
-with tabs[3]:
-    map_variable = st.selectbox("Map layer", ["temperature_celsius", "precip_mm", "air_quality_PM2.5"], key="map_var")
-    date = st.select_slider("Snapshot date", options=sorted(weather.date.unique()), value=weather.date.max())
-    snap = weather[weather.date.eq(date)]
-    fig = px.scatter_geo(snap, lat="latitude", lon="longitude", color=map_variable,
-                         hover_name="location_name", hover_data=["country", map_variable],
-                         projection="natural earth", title=f"Sampled-city {map_variable} on {pd.Timestamp(date):%Y-%m-%d}")
-    st.plotly_chart(fig, use_container_width=True)
+elif page == "Global weather explorer":
+    cols = st.columns(3)
+    variable = cols[0].selectbox("Variable", ["temperature_celsius","precip_mm","humidity","wind_kph","pressure_mb","air_quality_PM2.5"])
+    continents = cols[1].multiselect("Continent", sorted(weather.continent.dropna().unique()), default=sorted(weather.continent.dropna().unique()))
+    date_range = cols[2].date_input("Date range", value=(weather.date.min().date(), weather.date.max().date()), min_value=weather.date.min().date(), max_value=weather.date.max().date())
+    subset = weather[weather.continent.isin(continents)]
+    if len(date_range) == 2:
+        subset = subset[subset.date.between(pd.Timestamp(date_range[0]), pd.Timestamp(date_range[1]))]
+    units = {"temperature_celsius":"°C","precip_mm":"mm (snapshot)","humidity":"%","wind_kph":"km/h","pressure_mb":"mb","air_quality_PM2.5":"source units"}
+    finish_figure(px.histogram(subset, x=variable, color="continent", nbins=55, barmode="overlay", opacity=.58, title=f"Distribution of {variable.replace('_',' ')}", labels={variable:units[variable]}), f"Filtered n={len(subset):,} observations.")
+    latest = subset[subset.date.eq(subset.date.max())]
+    finish_figure(px.scatter_geo(latest, lat="latitude", lon="longitude", color=variable, hover_name="location_name", hover_data=["country"], projection="natural earth", title=f"Latest available filtered snapshot · {latest.date.max():%Y-%m-%d}"), "Points are sampled locations; no spatial interpolation or national representativeness is implied.")
 
-with tabs[4]:
+elif page == "Anomaly investigation":
     anomalies = data["anomalies"]
-    method = st.selectbox("Review set", ["All scored", "Isolation Forest flags", "Multi-method flags"])
+    method = st.radio("Review population", ["Isolation Forest flags", "Multi-method flags", "All published review rows"], horizontal=True)
     if method == "Isolation Forest flags": anomalies = anomalies[anomalies.isolation_anomaly]
-    if method == "Multi-method flags": anomalies = anomalies[anomalies.anomaly_review_label.eq("multimethod_review")]
-    st.plotly_chart(px.scatter_geo(anomalies.head(10000), lat="latitude" if "latitude" in anomalies else None,
-                                   lon="longitude" if "longitude" in anomalies else None,
-                                   color="isolation_score", hover_name="location_name"), use_container_width=True) if "latitude" in anomalies else None
-    st.dataframe(anomalies.head(500), use_container_width=True)
-    st.caption("The 1% Isolation Forest review threshold and robust flags are unsupervised screening tools, not accuracy claims.")
+    elif method == "Multi-method flags": anomalies = anomalies[anomalies.anomaly_review_label.eq("multimethod_review")]
+    finish_figure(px.scatter_geo(anomalies, lat="latitude", lon="longitude", color="isolation_score", hover_name="location_name", hover_data=["country","date"], projection="natural earth", title=f"Anomaly review map · n={len(anomalies):,}"), "Unsupervised review flags are not labeled-event accuracy estimates.")
+    columns = [c for c in ["date","country","location_name","temperature_celsius","precip_mm","isolation_score","anomaly_review_label"] if c in anomalies]
+    st.dataframe(anomalies.sort_values("isolation_score").head(100)[columns], hide_index=True, width="stretch")
 
-with tabs[5]:
-    monthly = weather.assign(month=weather.date.dt.month).groupby(["continent", "month"], as_index=False).agg(
-        temperature_celsius=("temperature_celsius", "mean"), precip_mm=("precip_mm", "mean"), n=("date", "size"))
-    st.plotly_chart(px.line(monthly, x="month", y="temperature_celsius", color="continent", markers=True,
-                            title="Available-period monthly weather pattern"), use_container_width=True)
-    st.caption("Coverage is about 29 months. The analysis describes weather variability and seasonal patterns, not a long-term climate trend.")
+elif page == "Climate & seasonal patterns":
+    variable = st.selectbox("Seasonal measure", ["temperature_celsius", "precip_mm"])
+    monthly = weather.assign(month=weather.date.dt.month).groupby(["continent","month"], as_index=False).agg(value=(variable,"mean"), n=("date","size"))
+    unit = "°C" if variable == "temperature_celsius" else "mm per supplied snapshot"
+    finish_figure(px.line(monthly, x="month", y="value", color="continent", markers=True, title=f"Monthly {variable.replace('_',' ')} pattern", labels={"month":"Calendar month","value":unit}), "Continental curves are observation-weighted sampled-location summaries, not area-weighted climate indices.")
+    st.markdown("<div class='audit-note'>The available period is approximately 29 months. These results describe seasonal structure and weather variability; they cannot establish long-term climate change.</div>", unsafe_allow_html=True)
 
-with tabs[6]:
-    env = data["environment"]
-    metric = st.radio("Association", ["spearman_pooled", "pearson_within_location_demeaned"], horizontal=True)
-    pivot = env.pivot(index="weather_variable", columns="pollutant", values=metric)
-    st.plotly_chart(px.imshow(pivot, color_continuous_scale="RdBu_r", zmin=-1, zmax=1,
-                              title="Weather–pollutant associations"), use_container_width=True)
-    st.caption("Observational associations do not establish causation. Within-location demeaning reduces, but does not eliminate, confounding.")
+elif page == "Environmental intelligence":
+    metric = st.radio("Association view", ["spearman_pooled","pearson_within_location_demeaned"], horizontal=True)
+    pivot = data["environment"].pivot(index="weather_variable", columns="pollutant", values=metric)
+    finish_figure(px.imshow(pivot, color_continuous_scale="RdBu_r", zmin=-1, zmax=1, text_auto=".2f", aspect="auto", title="Weather–pollutant association matrix", labels={"color":"Correlation"}), "Within-location demeaning reduces stable geographic confounding but does not establish causality.")
+    date = weather.date.max(); snap = weather[weather.date.eq(date)]
+    finish_figure(px.scatter_geo(snap, lat="latitude", lon="longitude", color="air_quality_PM2.5", hover_name="location_name", projection="natural earth", title=f"PM2.5 source values · {date:%Y-%m-%d}"), "Air-quality units and calibration follow the source repository; values are not converted to regulatory exposure estimates.")
 
-with tabs[7]:
-    target = st.selectbox("Target", sorted(predictions.target.unique()), key="fc_target")
-    horizon = st.selectbox("Horizon (days)", sorted(predictions[predictions.target.eq(target)].horizon_days.unique()), key="fc_h")
-    choices = predictions[(predictions.target.eq(target)) & (predictions.horizon_days.eq(horizon))]
-    location = st.selectbox("Supported location", sorted(choices.location_id.unique()), key="fc_loc")
+elif page == "Forecasting laboratory":
+    c1, c2, c3 = st.columns(3)
+    target = c1.selectbox("Target", sorted(predictions.target.unique()))
+    horizon = c2.selectbox("Horizon (days)", sorted(predictions[predictions.target.eq(target)].horizon_days.unique()))
+    choices = predictions[predictions.target.eq(target) & predictions.horizon_days.eq(horizon)]
+    labels = choices[["location_id","location_name","country"]].drop_duplicates().assign(label=lambda d: d.location_name + " · " + d.country)
+    label = c3.selectbox("Location", sorted(labels.label))
+    location = labels.loc[labels.label.eq(label), "location_id"].iloc[0]
     view = choices[choices.location_id.eq(location)].sort_values("target_date")
-    plot = view.melt(id_vars="target_date", value_vars=["target_value", "validation_weighted_ensemble"], var_name="series", value_name="value")
-    st.plotly_chart(px.line(plot, x="target_date", y="value", color="series", markers=True,
-                            title="Held-out actual versus retrospective forecast"), use_container_width=True)
-    st.dataframe(view.tail(10)[["location_name", "target_date", "target_value", "validation_weighted_ensemble", "ensemble_lower_90", "ensemble_upper_90"]])
-    st.warning("This is retrospective evaluation anchored to the dataset timestamp, not a live forecast for today.")
+    unit = "°C" if target == "temperature_celsius" else "mm per supplied snapshot"
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=view.target_date, y=view.ensemble_upper_90, line={"width":0}, showlegend=False, hoverinfo="skip"))
+    fig.add_trace(go.Scatter(x=view.target_date, y=view.ensemble_lower_90, fill="tonexty", fillcolor="rgba(23,107,135,.15)", line={"width":0}, name="90% interval"))
+    fig.add_trace(go.Scatter(x=view.target_date, y=view.target_value, name="Observed", line={"color":"#182833"}))
+    fig.add_trace(go.Scatter(x=view.target_date, y=view.validation_weighted_ensemble, name="Retrospective ensemble", line={"color":COLORS[1]}))
+    fig.update_layout(title=f"Held-out forecast · {label}", xaxis_title="Target date", yaxis_title=unit)
+    finish_figure(fig, f"n={len(view):,}. Forecasts are retrospective and anchored to the historical dataset—not live weather guidance.")
 
-with tabs[8]:
-    test = metrics[metrics.partition.eq("test")]
-    chosen = st.selectbox("Metric", ["mae", "rmse", "mase", "r2", "train_seconds"], key="metric")
-    st.plotly_chart(px.bar(test, x="horizon_days", y=chosen, color="model", facet_col="target", barmode="group",
-                           title=f"Test {chosen.upper()} by task"), use_container_width=True)
-    st.dataframe(test.sort_values(["target", "horizon_days", "rmse"]), use_container_width=True)
+elif page == "Model benchmarking":
+    c1, c2 = st.columns(2)
+    target = c1.selectbox("Target", ["temperature_celsius","precip_mm"])
+    metric = c2.selectbox("Metric", ["rmse","mae","mase","r2"])
+    test = metrics[metrics.partition.eq("test") & metrics.target.eq(target)]
+    unit = {"rmse":"°C" if target.startswith("temperature") else "mm", "mae":"°C" if target.startswith("temperature") else "mm", "mase":"dimensionless", "r2":"dimensionless"}[metric]
+    finish_figure(px.line(test, x="horizon_days", y=metric, color="model", markers=True, title=f"{target.replace('_',' ').title()} test {metric.upper()}", labels={"horizon_days":"Forecast horizon (days)",metric:f"{metric.upper()} ({unit})"}), f"Each horizon uses n={int(test.groupby('horizon_days').n.max().min()):,}–{int(test.groupby('horizon_days').n.max().max()):,} target-specific rows. Targets are never combined on a unit-bearing axis.")
+    st.caption("Lowest test results are exploratory summaries. Ensemble composition and weights were frozen from validation RMSE before test evaluation.")
+    st.dataframe(test.sort_values(["horizon_days",metric]), hide_index=True, width="stretch")
 
-with tabs[9]:
-    importance = data["importance"]
-    target = st.selectbox("Target", sorted(importance.target.unique()), key="imp_target")
-    horizon = st.selectbox("Horizon", sorted(importance[importance.target.eq(target)].horizon_days.unique()), key="imp_h")
-    top = importance[(importance.target.eq(target)) & (importance.horizon_days.eq(horizon))].nlargest(20, "permutation_importance_mean")
-    st.plotly_chart(px.bar(top, y="feature", x="permutation_importance_mean", orientation="h",
-                           error_x="permutation_importance_std", title="Validation permutation importance"), use_container_width=True)
+elif page == "Explainable AI":
+    method = st.radio("Importance method", ["Permutation", "SHAP"], horizontal=True)
+    source = data["importance"] if method == "Permutation" else data["shap"]
+    target = st.selectbox("Target", sorted(source.target.unique()))
+    horizon = st.selectbox("Horizon", sorted(source[source.target.eq(target)].horizon_days.unique()))
+    value = "permutation_importance_mean" if method == "Permutation" else next(c for c in ["mean_absolute_shap","mean_abs_shap","mean_absolute_shap_value"] if c in source.columns)
+    top = source[source.target.eq(target) & source.horizon_days.eq(horizon)].nlargest(18, value).sort_values(value)
+    finish_figure(px.bar(top, x=value, y="feature", orientation="h", title=f"{method} importance · {target} · h={horizon}"), "Importance describes model sensitivity or attribution, not causal effect.")
+    losses = data["deep_losses"]
+    long = losses.melt("epoch", var_name="series", value_name="scaled_mse")
+    finish_figure(px.line(long, x="epoch", y="scaled_mse", color="series", markers=True, title="Compact LSTM training history", labels={"scaled_mse":"Scaled MSE"}), "Validation loss selected the stored checkpoint; the separate 60-location population is not compared as if it were the global tabular test.")
 
-with tabs[10]:
-    st.markdown((ROOT / "docs/EXECUTIVE_FINDINGS.md").read_text(encoding="utf-8") if (ROOT / "docs/EXECUTIVE_FINDINGS.md").exists() else "Findings generate after the full pipeline.")
-
-with tabs[11]:
-    st.markdown("""
-**Developer:** Md. Minhajul Islam  
-**Assessment:** PM Accelerator Data Science technical assessment  
-**Dataset:** Global Weather Repository by Nidula Elgiriyewithana on Kaggle  
-**Scope:** Experimental research models for retrospective evaluation. They do not replace operational weather services.  
-**License:** MIT for code; dataset terms remain separate.
-""")
-
+elif page == "Findings & downloads":
+    findings = ROOT / "docs/EXECUTIVE_FINDINGS.md"
+    st.markdown(findings.read_text(encoding="utf-8"))
+    st.subheader("Submission artifacts")
+    for label, path, mime in [
+        ("Research report (PDF)", ROOT / "reports/SkySense_Climate_Intelligence_Report.pdf", "application/pdf"),
+        ("Research presentation (PPTX)", ROOT / "presentation/SkySense_Research_Presentation.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+        ("Measured model metrics (CSV)", ROOT / "reports/metrics/model_metrics.csv", "text/csv"),
+    ]:
+        if path.exists(): st.download_button(label, path.read_bytes(), file_name=path.name, mime=mime)
+    st.markdown("<div class='audit-note'>Use the report and presentation for assessed findings. The dashboard is an exploratory interface over the same generated artifacts.</div>", unsafe_allow_html=True)

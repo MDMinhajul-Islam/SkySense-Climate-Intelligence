@@ -44,6 +44,7 @@ def _sequences(daily: pd.DataFrame, sequence_days: int = 14):
 def run_lstm(daily: pd.DataFrame, config: dict, reports: Path, models: Path) -> dict:
     torch.manual_seed(config["seed"])
     X, y, dates, locations, columns = _sequences(daily)
+    persistence = X[:, -1, 0].copy()
     split = make_split(pd.Series(dates), config["validation_days"], config["test_days"])
     train_mask = dates < split.validation_start
     val_mask = (dates >= split.validation_start) & (dates < split.test_start)
@@ -83,19 +84,39 @@ def run_lstm(daily: pd.DataFrame, config: dict, reports: Path, models: Path) -> 
     with torch.no_grad():
         test_pred = model(torch.tensor(X[test_mask]).to(device)).cpu().numpy() * target_std + target_mean
     scale = float(np.mean(np.abs(np.diff(y[train_indices]))))
+    lstm_metrics = regression_metrics(y[test_mask], test_pred, scale)
+    persistence_metrics = regression_metrics(y[test_mask], persistence[test_mask], scale)
     result = {
         "target": "temperature_celsius", "horizon_days": 1, "model": "lstm_14day_sequence",
         "partition": "test", "n": int(test_mask.sum()), "train_seconds": elapsed,
         "epochs": config["deep_learning_epochs"], "parameters": sum(p.numel() for p in model.parameters()),
         "device": str(device), "sequence_days": 14, "features": columns,
-        **regression_metrics(y[test_mask], test_pred, scale),
+        **lstm_metrics,
+        "matched_persistence": persistence_metrics,
+        "relative_rmse_improvement_vs_matched_persistence_percent": float(
+            100 * (persistence_metrics["rmse"] - lstm_metrics["rmse"]) / persistence_metrics["rmse"]
+        ),
     }
     models.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": best_state, "feature_mean": mean, "feature_std": std,
                 "target_mean": target_mean, "target_std": target_std, "metadata": result}, models / "temperature_lstm_h1.pt")
-    pd.DataFrame(losses).to_csv(reports / "metrics/deep_learning_losses.csv", index=False)
+    loss_frame = pd.DataFrame(losses)
+    loss_frame.to_csv(reports / "metrics/deep_learning_losses.csv", index=False)
     pd.DataFrame({"location_id": locations[test_mask], "target_date": dates[test_mask],
-                  "target_value": y[test_mask], "prediction": test_pred}).to_csv(reports / "metrics/deep_learning_predictions.csv", index=False)
+                  "target_value": y[test_mask], "prediction": test_pred,
+                  "persistence": persistence[test_mask]}).to_csv(reports / "metrics/deep_learning_predictions.csv", index=False)
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    figure, axis = plt.subplots(figsize=(9, 4.8))
+    axis.plot(loss_frame.epoch, loss_frame.train_mse_scaled, marker="o", label="Training")
+    axis.plot(loss_frame.epoch, loss_frame.validation_mse_scaled, marker="o", label="Validation")
+    axis.set(title="Compact LSTM Training History", xlabel="Epoch", ylabel="Scaled mean squared error",
+             xticks=loss_frame.epoch)
+    axis.legend(frameon=False)
+    figure.tight_layout()
+    figure.savefig(reports / "figures/lstm_training_validation_loss.png", dpi=180, facecolor="white")
+    plt.close(figure)
     (reports / "metrics/deep_learning_metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result
 

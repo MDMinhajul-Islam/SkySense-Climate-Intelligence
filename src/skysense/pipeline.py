@@ -16,6 +16,7 @@ from .anomalies import detect_anomalies
 from .data import clean_data, load_raw, profile_dataset, save_profile_artifacts
 from .features import build_features, make_split
 from .models import train_task
+from .evaluation import selection_audit_tables
 from .statistical import statistical_benchmark
 
 
@@ -75,9 +76,10 @@ def run(config_path: Path) -> None:
     importance.to_csv(metrics_dir / "permutation_feature_importance.csv", index=False)
     generate_model_figures(metrics, predictions, importance, reports)
 
-    best = (metrics[metrics.partition == "test"].sort_values("rmse")
-            .groupby(["target", "horizon_days"], as_index=False).first())
-    best.to_csv(metrics_dir / "best_models_by_task.csv", index=False)
+    selected, exploratory = selection_audit_tables(metrics)
+    selected.to_csv(metrics_dir / "validation_selected_test_performance.csv", index=False)
+    exploratory.to_csv(metrics_dir / "exploratory_best_test_models_by_task.csv", index=False)
+    exploratory.to_csv(metrics_dir / "best_models_by_task.csv", index=False)  # backwards-compatible, explicitly labeled
     _write_json(experiments / "feature_manifest.json", feature_manifest)
     _write_json(experiments / "run_manifest.json", {
         "completed_at_utc": datetime.now(timezone.utc).isoformat(),

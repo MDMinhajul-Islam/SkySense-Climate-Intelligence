@@ -13,4 +13,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: pip install --no-build-isolation -e .
-      - run: pytest --cov=skysense --cov-report=term-missing
+      - name: Verify installed package imports
+        run: cd "$RUNNER_TEMP" && python -c "import skysense; from api.main import app; assert app.title == 'SkySense Climate Intelligence API'"
+      - name: Run cross-platform test suite
+        run: python -m pytest --cov=skysense --cov-report=term-missing

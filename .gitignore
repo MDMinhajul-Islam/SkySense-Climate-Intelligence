@@ -19,8 +19,8 @@ models/*.pt
 experiments/runs/
 reports/tmp/
 archive (3).zip
-presentation/SkySense_Research_Presentation.pptx
 presentation/SkySense_Research_Presentation_v2.pptx
+presentation/node_modules/
 *.log
 .DS_Store
 Thumbs.db

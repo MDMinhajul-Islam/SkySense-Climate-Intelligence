@@ -6,7 +6,7 @@ import { Presentation, PresentationFile, FileBlob } from "@oai/artifact-tool";
 const workspaceDir = process.cwd();
 const SKILL_DIR = process.env.SKILL_DIR;
 const RUNTIME_PYTHON = process.env.RUNTIME_PYTHON;
-const FINAL_PPTX = path.join(workspaceDir, "presentation", "SkySense_Research_Presentation_v3.pptx");
+const FINAL_PPTX = path.join(workspaceDir, "presentation", "SkySense_Research_Presentation.pptx");
 const buildDir = path.join(workspaceDir, ".presentation-build");
 const previewDir = path.join(buildDir, "previews");
 await fs.mkdir(previewDir, { recursive: true });
@@ -126,8 +126,8 @@ function metric(target, horizon, model) { return data.test.find(r => r.target ==
   await image(s,"reports/figures/temperature_precipitation_distributions.png",{left:56,top:185,width:720,height:430},"contain","Temperature and precipitation distributions");
   panel(s, 820, 195, 404, 135, "Physical validation", `${Object.values(c.physical_range_violations_set_missing).reduce((a,b)=>a+Number(b),0)} confirmed range violations set missing`, C.coral);
   panel(s, 820, 355, 404, 110, "Duplicate control", `${Number(c.duplicate_location_date_rows_reviewed).toLocaleString()} rows participated in repeated location-date groups`, C.blue);
-  panel(s, 820, 490, 404, 120, "Geographic transparency", `${Number(c.unmapped_continent_rows).toLocaleString()} rows retain an Unmapped continent label`, C.green);
-  notes(s, ["Extreme but plausible weather stays in the dataset. Only explicit physical-range violations become missing."], ["reports/tables/cleaning_report.json."]);
+  panel(s, 820, 490, 404, 120, "Geographic audit", `${Number(c.unmapped_continent_rows).toLocaleString()} rows remain unmapped after reviewed translations; 17 suspect one-row city-country pairs stay documented`, C.green);
+  notes(s, ["Extreme but plausible weather stays in the dataset. Reviewed translations resolve the previous 893 unmapped rows without rewriting suspicious city labels."], ["reports/tables/cleaning_report.json and docs/FINAL_SCIENTIFIC_AUDIT.md."]);
 }
 
 // 7 EDA
@@ -182,20 +182,26 @@ function metric(target, horizon, model) { return data.test.find(r => r.target ==
 {
   const t1=metric("temperature_celsius",1,"validation_weighted_ensemble"), p1=metric("temperature_celsius",1,"persistence");
   const r1=metric("precip_mm",1,"validation_weighted_ensemble"), rp=metric("precip_mm",1,"persistence");
-  const s=addSlide("Validation weighting gives the ensemble an honest chance to fail", "Weights use inverse validation RMSE; the test set never tunes ensemble composition", "ENSEMBLE AND UNCERTAINTY");
-  panel(s,56,205,540,180,"Temperature, 1 day",`Ensemble RMSE ${fmt(t1.rmse,3)} °C\nPersistence RMSE ${fmt(p1.rmse,3)} °C\n90% interval coverage ${t1.interval_coverage!==""?fmt(100*t1.interval_coverage,1)+"%":"reported in metrics"}`,C.coral);
-  panel(s,628,205,596,180,"Precipitation, 1 day",`Ensemble RMSE ${fmt(r1.rmse,3)} mm\nPersistence RMSE ${fmt(rp.rmse,3)} mm\nRain occurrence F1 ${fmt(r1.rain_f1,3)}`,C.blue);
-  text(s,"The project reports every horizon, including cases where averaging does not improve the best component. This prevents a selective ensemble-success narrative.",{left:120,top:445,width:1040,height:90},18,C.muted,false,"center");
-  notes(s,["The ensemble method is simple enough to audit and uses no test feedback."],["Model metadata JSON and reports/metrics/model_metrics.csv."]);
+  const s=addSlide("The one-day temperature ensemble cuts RMSE 20.1% versus persistence", "It records 2.656 °C RMSE but trails HistGradientBoosting by 0.76% on the same 11,335 rows", "ENSEMBLE AND UNCERTAINTY");
+  box(s,{left:80,top:210,width:1120,height:48},C.navy);
+  [["Comparison","Ensemble","Reference","Relative change"],["Temperature h=1","2.656 °C","Persistence 3.325 °C","20.1% lower RMSE"],["Temperature h=1","2.656 °C","HistGradientBoosting 2.636 °C","0.76% higher RMSE"],["Precipitation h=1","1.073 mm","Persistence 1.496 mm","28.3% lower RMSE"]].forEach((row,i)=>{
+    const y=210+i*68; if(i>0) box(s,{left:80,top:y,width:1120,height:1},C.line);
+    row.forEach((v,j)=>text(s,v,{left:96+[0,285,515,830][j],top:y+8,width:[270,210,300,250][j],height:34},i===0?12:14,i===0?C.white:C.ink,i===0));
+  });
+  text(s,`Nominal 90% interval coverage: ${fmt(100*t1.interval_coverage,1)}%. Ensemble composition and weights use validation RMSE only.`,{left:100,top:510,width:1080,height:48},17,C.muted,false,"center");
+  notes(s,["Positive ensemble gains versus persistence do not imply superiority to the best individual model. At three and seven days, the ensemble advantage over HistGradientBoosting is only 0.10% and 0.17%."],["reports/tables/ensemble_comparison.csv and model metadata JSON."]);
 }
 
 // 13 DL
 {
-  const d=data.deep; const s=addSlide(`The LSTM records ${fmt(d.rmse,3)} °C RMSE`, `${Number(d.n).toLocaleString()} held-out sequences, ${d.parameters.toLocaleString()} parameters, ${d.epochs} epochs, ${d.sequence_days}-day context, ${d.device.toUpperCase()} training`, "DEEP LEARNING");
-  panel(s,56,205,360,330,"Sequence safety","Each sequence stays within one location, covers consecutive calendar days, and predicts the next temperature snapshot.",C.blue);
-  panel(s,460,205,360,330,"Train-only scaling","Feature and target scalers use training sequences. Validation loss selects the saved epoch state.",C.coral);
-  panel(s,864,205,360,330,"Interpretation","The deep model remains a benchmark. It earns no superiority claim unless its matching test population supports one.",C.green);
-  notes(s,["The isolated environment installed a CPU-only PyTorch wheel; the available RTX 3050 was therefore not used."],["reports/metrics/deep_learning_metrics.json."]);
+  const d=data.deep; const mp=d.matched_persistence; const s=addSlide(`The LSTM lowers matched-population RMSE by ${fmt(d.relative_rmse_improvement_vs_matched_persistence_percent,1)}%`, `${Number(d.n).toLocaleString()} held-out sequences across 60 locations; the global tabular benchmark uses a different population`, "DEEP LEARNING");
+  await image(s,"reports/figures/lstm_training_validation_loss.png",{left:56,top:195,width:720,height:390},"contain","LSTM training and validation loss");
+  text(s,"Compact LSTM",{left:830,top:220,width:330,height:28},15,C.ink,true);
+  text(s,`${fmt(d.rmse,3)} °C RMSE\n${fmt(d.mae,3)} °C MAE\n${Number(d.parameters).toLocaleString()} parameters · ${d.epochs} epochs · ${String(d.device).toUpperCase()}`,{left:830,top:258,width:350,height:110},16,C.muted);
+  text(s,"Matched persistence",{left:830,top:395,width:330,height:28},15,C.ink,true);
+  text(s,`${fmt(mp.rmse,3)} °C RMSE\n${fmt(mp.mae,3)} °C MAE\nSame origins and locations`,{left:830,top:432,width:350,height:86},16,C.muted);
+  text(s,"This comparison supports improvement over persistence only. It does not establish superiority over the global tabular models.",{left:830,top:535,width:350,height:72},12,C.coral,true);
+  notes(s,["Every 14-day sequence stays within one location. Feature and target scaling use training sequences only, and validation loss selects the stored checkpoint."],["reports/metrics/deep_learning_metrics.json and deep_learning_losses.csv."]);
 }
 
 // 14 explainability
@@ -220,9 +226,10 @@ function metric(target, horizon, model) { return data.test.find(r => r.target ==
 // 16 environment
 {
   const e=data.top_environmental[0]; const s=addSlide(`The strongest pooled weather-pollutant rank correlation is ${fmt(e.spearman_pooled,3)}`, `${e.weather_variable} with ${e.pollutant}; n=${Number(e.n).toLocaleString()} observations`, "ENVIRONMENTAL ANALYSIS");
-  await image(s,"reports/figures/correlation_heatmap.png",{left:56,top:180,width:720,height:440},"contain","Weather and air quality correlation heatmap");
-  panel(s,820,205,404,165,"Confounding check",`Within-location demeaned Pearson: ${fmt(e.pearson_within_location_demeaned,3)}\nPooled Pearson: ${fmt(e.pearson_pooled,3)}`,C.blue);
-  panel(s,820,405,404,165,"Interpretation","Location and season still confound observational associations. Correlation does not establish that weather causes pollution changes.",C.coral);
+  await image(s,"reports/figures/correlation_heatmap.png",{left:56,top:180,width:610,height:420},"contain","Weather and air quality correlation heatmap");
+  await image(s,"reports/figures/global_pm25_map.png",{left:690,top:190,width:534,height:250},"contain","Global PM2.5 snapshot map");
+  text(s,`Within-location demeaned Pearson: ${fmt(e.pearson_within_location_demeaned,3)}\nPooled Pearson: ${fmt(e.pearson_pooled,3)}`,{left:730,top:470,width:454,height:55},14,C.ink,true);
+  text(s,"Location and season still confound these associations. Correlation does not establish that weather causes pollution changes.",{left:730,top:535,width:454,height:70},13,C.muted);
   notes(s,["The within-location result removes stable location means but does not solve all time-varying confounding."],["reports/tables/environmental_associations.csv."]);
 }
 
@@ -235,10 +242,13 @@ function metric(target, horizon, model) { return data.test.find(r => r.target ==
 
 // 18 dashboard
 {
-  const s=addSlide("The dashboard exposes evidence, provenance, and forecast limitations", "Twelve analytical sections load only generated research artifacts", "INTERACTIVE DASHBOARD");
-  const labels=["Overview","Data Quality","EDA","Global Map","Anomalies","Climate","Environment","Forecasting","Benchmark","Explainability","Findings","About"];
-  labels.forEach((v,i)=>{ const col=i%4,row=Math.floor(i/4); panel(s,56+col*292,190+row*132,264,104,v,["measured artifacts","filters and context","explicit limitations"][row], [C.blue,C.coral,C.green,C.navy][col]); });
-  notes(s,["The simulator returns retrospective held-out predictions and displays forecast origin, target date, units, and interval."],["dashboard/app.py."]);
+  const s=addSlide("Ten workflow pages turn the audit trail into a reviewer workspace", "A tracked lightweight mode opens from a clean clone; full local Parquet files unlock the complete dataset", "INTERACTIVE DASHBOARD");
+  const left=["Research overview","Dataset and quality","Global weather explorer","Anomaly investigation","Climate and seasonal patterns"];
+  const right=["Environmental intelligence","Forecasting laboratory","Model benchmarking","Explainable AI","Findings and downloads"];
+  text(s,"Evidence and exploration",{left:80,top:200,width:480,height:28},16,C.blue,true);
+  text(s,"Models and submission",{left:700,top:200,width:480,height:28},16,C.coral,true);
+  [left,right].forEach((group,g)=>group.forEach((v,i)=>{const x=g?700:80,y=252+i*66; text(s,String(i+1).padStart(2,"0"),{left:x,top:y,width:44,height:30},13,g?C.coral:C.blue,true); text(s,v,{left:x+58,top:y,width:460,height:30},17,C.ink); box(s,{left:x+58,top:y+38,width:440,height:1},C.line);}));
+  notes(s,["Every control changes a visible result. The forecasting page labels held-out predictions as retrospective and shows units and conformal intervals."],["dashboard/app.py, dashboard/data_access.py, and reports/reviewer/manifest.json."]);
 }
 
 // 19 limitations
@@ -258,8 +268,8 @@ function metric(target, horizon, model) { return data.test.find(r => r.target ==
   panel(s,90,220,320,285,"Reproduce","One command rebuilds cleaning, analysis, six forecast tasks, ensembles, intervals, and figures.",C.blue);
   panel(s,480,220,320,285,"Inspect","Executed notebooks, metadata, test predictions, SHAP, report, and dashboard expose the evidence.",C.coral);
   panel(s,870,220,320,285,"Extend","The API contract supports future SkySense AI integration without modifying that separate project.",C.green);
-  text(s,"Next action: refresh GitHub authentication, publish the verified repository, and record the 90-second demo.",{left:170,top:560,width:940,height:45},17,C.navy,true,"center");
-  notes(s,["Close by offering a live dashboard walkthrough and the exact reproducibility command."],["README.md and docs/ASSESSMENT_CHECKLIST.md."]);
+  text(s,"Submission package: public source, passing CI, final report, editable deck, reviewer dashboard, and 90–120 second demo script.",{left:150,top:560,width:980,height:45},17,C.navy,true,"center");
+  notes(s,["Close by offering the dashboard walkthrough and pointing reviewers to the final submission checklist."],["README.md, docs/FINAL_SUBMISSION.md, and docs/ASSESSMENT_CHECKLIST.md."]);
 }
 
 for (const [i, slide] of presentation.slides.items.entries()) {
@@ -292,7 +302,7 @@ await finalizePresentation({
   layoutArgs: ["--expected-slide-size-emu","12192000,6858000","--validate-bullet-geometry"],
   fontPolicy: { basis: "design", families: [FONT] },
   verifyArtifactToolImport: true,
-  receiptPath: path.join(buildDir,"SkySense_Research_Presentation_v3.validation.json")
+  receiptPath: path.join(buildDir,"SkySense_Research_Presentation.validation.json")
 });
 
 const finalDeck = await PresentationFile.importPptx(await FileBlob.load(FINAL_PPTX));

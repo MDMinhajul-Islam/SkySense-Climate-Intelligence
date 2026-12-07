@@ -1,137 +1,150 @@
-"""Generate the reproducible Markdown and PDF scientific report from measured artifacts."""
+"""Build the final audited Markdown and PDF research report from measured artifacts."""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
 import pandas as pd
+from PIL import Image as PILImage
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, Image
+from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-ROOT = Path.cwd(); REPORTS = ROOT / "reports"; DOCS = ROOT / "docs"
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORTS = ROOT / "reports"
+DOCS = ROOT / "docs"
 
 
 def markdown_table(frame: pd.DataFrame, decimals: int = 3) -> str:
     def cell(value):
-        if isinstance(value, float): return f"{value:.{decimals}f}"
-        return str(value)
-    rows = ["| " + " | ".join(map(str, frame.columns)) + " |",
-            "| " + " | ".join(["---"] * len(frame.columns)) + " |"]
-    rows += ["| " + " | ".join(cell(v) for v in row) + " |" for row in frame.itertuples(index=False, name=None)]
+        return f"{value:.{decimals}f}" if isinstance(value, float) else str(value)
+    rows = ["| " + " | ".join(map(str, frame.columns)) + " |", "| " + " | ".join(["---"] * len(frame.columns)) + " |"]
+    rows.extend("| " + " | ".join(cell(v) for v in row) + " |" for row in frame.itertuples(index=False, name=None))
     return "\n".join(rows)
 
 
-def measured():
-    profile = json.loads((REPORTS / "tables/dataset_profile.json").read_text())
-    cleaning = json.loads((REPORTS / "tables/cleaning_report.json").read_text())
-    metrics = pd.read_csv(REPORTS / "metrics/model_metrics.csv")
-    best = pd.read_csv(REPORTS / "metrics/best_models_by_task.csv")
-    anomaly = pd.read_csv(REPORTS / "tables/anomaly_method_comparison.csv")
-    env = pd.read_csv(REPORTS / "tables/environmental_associations.csv")
-    importance = pd.read_csv(REPORTS / "metrics/permutation_feature_importance.csv")
-    deep = json.loads((REPORTS / "metrics/deep_learning_metrics.json").read_text())
-    return profile, cleaning, metrics, best, anomaly, env, importance, deep
+def load_data():
+    read_json = lambda name: json.loads((REPORTS / name).read_text(encoding="utf-8"))
+    return {
+        "profile": read_json("tables/dataset_profile.json"),
+        "cleaning": read_json("tables/cleaning_report.json"),
+        "metrics": pd.read_csv(REPORTS / "metrics/model_metrics.csv"),
+        "selected": pd.read_csv(REPORTS / "metrics/validation_selected_test_performance.csv"),
+        "exploratory": pd.read_csv(REPORTS / "metrics/exploratory_best_test_models_by_task.csv"),
+        "ensemble": pd.read_csv(REPORTS / "tables/ensemble_comparison.csv"),
+        "anomaly": pd.read_csv(REPORTS / "tables/anomaly_method_comparison.csv"),
+        "environment": pd.read_csv(REPORTS / "tables/environmental_associations.csv"),
+        "importance": pd.read_csv(REPORTS / "metrics/permutation_feature_importance.csv"),
+        "deep": read_json("metrics/deep_learning_metrics.json"),
+    }
 
 
-def md_report(profile, cleaning, metrics, best, anomaly, env, importance, deep):
-    test = metrics[metrics.partition.eq("test")]
-    best_overall = test.sort_values("rmse").iloc[0]
-    top_env = env.loc[env.spearman_pooled.abs().idxmax()]
-    top_imp = importance[(importance.target == "temperature_celsius") & (importance.horizon_days == 1)].iloc[0]
-    ensemble = test[test.model.eq("validation_weighted_ensemble")]
-    persistence = test[test.model.eq("persistence")][["target", "horizon_days", "rmse"]].rename(columns={"rmse":"persistence_rmse"})
-    comparison = ensemble.merge(persistence, on=["target", "horizon_days"])
-    comparison["relative_rmse_change_percent"] = 100 * (comparison.rmse - comparison.persistence_rmse) / comparison.persistence_rmse
-    text = f"""# SkySense Climate Intelligence: Global Weather Forecasting, Environmental Analytics, and Explainable Machine Learning
+def build_markdown(d):
+    p, c, m, selected, exploratory, ensemble, deep = (d[k] for k in ["profile","cleaning","metrics","selected","exploratory","ensemble","deep"])
+    temp = exploratory[exploratory.target.eq("temperature_celsius")]
+    precip = exploratory[exploratory.target.eq("precip_mm")]
+    comparison = ensemble[["target","horizon_days","n","rmse","persistence_rmse","ensemble_rmse_improvement_vs_persistence_percent","best_individual","best_individual_rmse","ensemble_rmse_improvement_vs_best_individual_percent"]].copy()
+    top_env = d["environment"].loc[d["environment"].spearman_pooled.abs().idxmax()]
+    text = f"""# SkySense Climate Intelligence
+
+**Final scientific audit release**
 
 **Developer:** Md. Minhajul Islam  
-**Generated:** 2026-12-08  
-**Dataset:** Global Weather Repository by Nidula Elgiriyewithana, Kaggle  
+**Assessment:** PM Accelerator Advanced Data Science Technical Assessment
+
+**Release date:** 8 December 2026
 
 ## Executive summary
 
-This study analyzed {profile['observations']:,} source observations with {profile['features']} fields across {profile['unique_countries']} country or territory labels and {profile['unique_locations']} coordinate-level locations. The snapshot covers {profile['earliest_timestamp'][:10]} through {profile['latest_timestamp'][:10]}. The cleaning pipeline produced {cleaning['after_rows']:,} latest-per-location daily snapshots and removed {cleaning['rows_removed']:,} duplicate intraday records or invalid rows.
+This study analyzes {p['observations']:,} weather API records across {p['unique_locations']:,} coordinate-level locations. It produces {c['after_rows']:,} latest-per-location daily snapshots and evaluates temperature and precipitation snapshot forecasts at 1, 3, and 7 calendar-day horizons. The one-day validation-weighted temperature ensemble reduces RMSE by {comparison[(comparison.target=='temperature_celsius') & (comparison.horizon_days==1)].ensemble_rmse_improvement_vs_persistence_percent.iloc[0]:.1f}% against persistence on the same {int(comparison[(comparison.target=='temperature_celsius') & (comparison.horizon_days==1)].n.iloc[0]):,} test rows. HistGradientBoosting remains slightly stronger at one day: 2.636 °C RMSE versus 2.656 °C for the ensemble.
 
-The primary evaluation uses chronological target-date partitions. Model selection and ensemble weights use validation data only. The final test window remains untouched until evaluation. The lowest RMSE in the combined benchmark was {best_overall.rmse:.3f} for {best_overall.target} at {int(best_overall.horizon_days)} day(s) using {best_overall.model}. Cross-target RMSE values are not directly comparable because their units differ.
+## Research objectives
 
-## PM Accelerator mission and attribution
+The project tests leakage-safe global forecasting, examines anomalies and seasonal patterns, analyzes environmental associations, maps sampled locations, and compares complementary explainability methods. It treats every row as an API snapshot rather than a standardized daily meteorological observation.
 
-The official Product Manager Accelerator site states that its mission includes breaking down financial barriers and improving educational fairness. Source: https://www.pmaccelerator.io/ (accessed 2026-12-08). This independent assessment project does not imply PM Accelerator sponsorship, ownership, or endorsement.
+## PM Accelerator mission
 
-## Dataset and timestamp semantics
+The official Product Manager Accelerator site describes a mission to break down financial barriers and improve educational fairness. Source: https://www.pmaccelerator.io/ (accessed 8 December 2026). This independent assessment does not imply sponsorship, ownership, or endorsement.
 
-The assessment-required `last_updated` field represents the weather API record/update timestamp. A row is a snapshot at that time. The project keeps the latest record for each location and calendar date. It does not relabel snapshots as daily averages, daily extrema, or precipitation totals.
+## Dataset provenance and version
 
-- SHA-256: `{profile['sha256']}`
-- Raw observations: {profile['observations']:,}
-- Raw fields: {profile['features']}
-- Literal missing values: {sum(profile['missing_counts'].values()):,}
-- Exact raw duplicate rows: {profile['exact_duplicate_rows']:,}
+- Kaggle dataset: `nelgiriyewithana/global-weather-repository`
+- Kaggle version: {p.get('kaggle_version')}, published {p.get('kaggle_last_updated_utc')}
+- File: `{p['source_file']}`, {p['source_bytes']:,} bytes
+- SHA-256: `{p['sha256']}`
+- Coverage: {p['earliest_timestamp'][:10]} through {p['latest_timestamp'][:10]}
+- Timestamp meaning: `last_updated` is the API update timestamp, not a daily mean, extreme, or accumulation boundary.
 
-## Data cleaning and validation
+## Cleaning and normalization
 
-The pipeline parses both timestamp representations, validates physical ranges, normalizes identifiers, replaces non-finite values, retains extreme but physically plausible weather, and maps countries to continents. It treats confirmed range violations as missing rather than automatically deleting extreme observations. There were {sum(cleaning['physical_range_violations_set_missing'].values()):,} physical-range violations set to missing and {cleaning['unmapped_continent_rows']:,} rows with transparent unmapped continent labels.
+The pipeline consolidates {c['rows_removed']:,} repeated intraday snapshots, sets {sum(c['physical_range_violations_set_missing'].values()):,} range violations to missing, preserves plausible extremes, and performs no target imputation for evaluation. Reviewed translated country labels reduce unmapped continent rows from 893 to {c['unmapped_continent_rows']:,}. Seventeen one-row translated labels have implausible city-country combinations in the source; the pipeline maps their country label but does not silently rewrite the city.
 
-## Forecasting methodology
+## Temporal forecasting methodology
 
-Targets are temperature in degrees Celsius and precipitation snapshots in millimeters at 1, 3, and 7 calendar-day horizons. Global models use exact calendar-aligned location lags, lagged rolling statistics, cyclic calendar terms, and coordinates. No feature uses the current target or a future observation. Baselines include persistence and a historical rolling mean. Machine-learning models include Ridge, histogram gradient boosting, and random forest. The ensemble combines compatible models using inverse validation RMSE weights. A split-conformal absolute-residual quantile produces 90% intervals.
+Target-date partitions reserve the last 60 days for test and the preceding 60 days for validation. Exact location-and-calendar joins create lags, so gaps never masquerade as one-day history. Rolling features exclude the current row. Imputation and scaling fit on training rows only. The validation period selects individual estimators, ensemble members and inverse-RMSE weights. Split-conformal intervals use validation residuals. The test period supplies final reporting only.
 
-## Measured model results
+## Exploratory analysis
 
-{markdown_table(best[['target','horizon_days','model','n','mae','rmse','r2','mase']])}
-
-## Ensemble comparison with persistence
-
-{markdown_table(comparison[['target','horizon_days','rmse','persistence_rmse','relative_rmse_change_percent']])}
-
-Negative relative change means the ensemble reduced RMSE. Positive values are retained and discussed rather than hidden.
-
-## Statistical and deep-learning experiments
-
-Exponential smoothing and ARIMA are evaluated on the most complete representative location. Their metrics are not mixed into global rankings without the different population label. The LSTM uses 14-day location-safe sequences, train-only scaling, {deep['epochs']} epochs, {deep['parameters']:,} parameters, and `{deep['device']}`. Its held-out temperature RMSE was {deep['rmse']:.3f} on {deep['n']:,} sequences.
+The report shows temperature and positive-precipitation distributions, reporting-location coverage beside pooled temperature, and sampled-city maps. Pooled sharp changes can reflect changing location composition.
 
 ## Anomaly detection
 
-The study combines location-and-month robust MAD rules with a multivariate Isolation Forest. The Isolation Forest contamination level is a review threshold, not a labeled accuracy estimate. It flagged {int(anomaly.loc[anomaly.method=='isolation_forest','flagged'].iloc[0]):,} of {int(anomaly.loc[anomaly.method=='isolation_forest','evaluated'].iloc[0]):,} sampled observations for review.
+Robust location-month MAD flags complement a multivariate Isolation Forest. The 1% contamination setting defines a review budget, not labeled anomaly accuracy. The Isolation Forest flags {int(d['anomaly'].loc[d['anomaly'].method.eq('isolation_forest'),'flagged'].iloc[0]):,} of {int(d['anomaly'].loc[d['anomaly'].method.eq('isolation_forest'),'evaluated'].iloc[0]):,} sampled rows.
+
+## Temperature results
+
+{markdown_table(temp[['horizon_days','model','n','mae','rmse','r2','mase']])}
+
+These rows are exploratory lowest test RMSE summaries and never drive model selection. The validation-selected test-performance table appears in the published metrics folder.
+
+## Precipitation results
+
+{markdown_table(precip[['horizon_days','model','n','mae','rmse','r2','mase','rain_f1']])}
+
+Temperature errors use degrees Celsius and precipitation errors use millimeters per supplied snapshot. The report never averages or plots these unit-bearing errors on the same axis.
+
+## Ensemble versus baseline and individual models
+
+{markdown_table(comparison)}
+
+Positive improvement means lower ensemble RMSE. The one-day temperature ensemble improves on persistence by 20.1% but trails HistGradientBoosting by 0.76%. At three and seven days, it improves on the strongest individual by only 0.10% and 0.17%. The precipitation ensemble also trails the strongest individual slightly at seven days.
+
+## Statistical and deep learning results
+
+ETS and ARIMA use a representative single location and therefore remain outside global rankings. The compact LSTM uses 14-day location-safe sequences, five inputs, train-only scaling, {deep['parameters']:,} parameters, {deep['epochs']} epochs and `{deep['device']}` hardware. It records {deep['rmse']:.3f} °C RMSE on {deep['n']:,} sequences. On exactly those origins and locations, persistence records {deep['matched_persistence']['rmse']:.3f} °C RMSE, so the LSTM improves RMSE by {deep['relative_rmse_improvement_vs_matched_persistence_percent']:.1f}%. This separate population does not establish superiority over the global tabular benchmark.
+
+## Prediction intervals
+
+The one-day temperature ensemble's nominal 90% split-conformal interval covers {m[(m.target=='temperature_celsius') & (m.horizon_days==1) & (m.model=='validation_weighted_ensemble') & (m.partition=='test')].interval_coverage.iloc[0]*100:.1f}% of held-out targets. Coverage reports empirical reliability, not a guarantee for future operational use.
 
 ## Explainability
 
-Permutation importance is calculated on validation data, and SHAP importance provides a model-specific second view. The leading one-day temperature permutation feature was `{top_imp.feature}`. Importance measures association with predictions and does not establish physical causation.
+Permutation importance uses validation rows. SHAP supplies a model-specific second view. Both rank lagged or rolling temperature history highly for one-day temperature. Importance describes predictive association, not physical causation.
 
-## Climate and environmental analysis
+## Climate and seasonal analysis
 
-The roughly 29-month record supports seasonal and available-period weather analysis, not long-term climate-change attribution. Country and continent summaries represent sampled locations, not national-area averages. The largest absolute pooled Spearman weather-pollutant association was {top_env.spearman_pooled:.3f} between `{top_env.weather_variable}` and `{top_env.pollutant}` (n={int(top_env.n):,}). The report also provides within-location demeaned correlations to reduce location confounding. These observational associations do not establish causation.
+The 29-month window supports seasonal pattern analysis and available-period weather variability. It cannot establish long-term climate change. Country and continent summaries reflect sampled locations and observation counts rather than area-weighted national or continental means.
 
-## Limitations
+## Environmental and geospatial analysis
 
-- `last_updated` is an API snapshot timestamp and may differ from a standardized observation schedule.
-- City sampling and coverage vary over time, which can affect pooled global summaries.
-- Precipitation is modeled as the supplied snapshot measure, not asserted to be a daily total.
-- Forecasts are retrospective research evaluations, not operational meteorological products.
-- Unsupervised anomaly flags lack ground-truth labels.
-- The time span is too short for climate-change attribution.
+The strongest absolute pooled Spearman association is {top_env.spearman_pooled:.3f} between `{top_env.weather_variable}` and `{top_env.pollutant}` (n={int(top_env.n):,}). The corresponding within-location demeaned Pearson analysis reduces stable geographic confounding. Neither analysis supports causal claims. Maps show sampled coordinates without spatial interpolation.
+
+## Discussion, limitations, and conclusion
+
+The verified results show useful short-horizon temperature skill and modest precipitation R². Sampling heterogeneity, API snapshot semantics, sparse extremes, source air-quality units, and a short time span constrain interpretation. The system supports retrospective research and reviewer exploration, not emergency warning or consequential operational decisions. The final audit confirms leakage-safe partitioning, unit-correct figures, validation-only ensemble weighting, matched-population LSTM comparison, and reproducible artifacts.
 
 ## Reproducibility
 
-```powershell
-python scripts\\download_dataset.py
-python -m skysense.pipeline --config configs\\fast.json
-python scripts\\run_deep_learning.py
-python scripts\\run_explainability.py
-python scripts\\generate_notebooks.py
-python scripts\\generate_report.py
-streamlit run dashboard\\app.py
-pytest --cov=skysense
-```
+Create Python 3.10 environment, install `requirements.txt` and the editable package, run `python scripts/download_dataset.py`, verify the checksum, then run the pipeline and artifact scripts documented in README. A tracked lightweight reviewer mode opens the dashboard without raw or ignored Parquet data. Kaggle updates after version {p.get('kaggle_version')} will not reproduce identical metrics unless the checksum-pinned snapshot remains available.
 
 ## References
 
-1. Elgiriyewithana, N. Global Weather Repository. Kaggle. https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository (accessed 2026-12-08).
-2. Product Manager Accelerator. Official site. https://www.pmaccelerator.io/ (accessed 2026-12-08).
+1. Elgiriyewithana, N. Global Weather Repository. Kaggle, version {p.get('kaggle_version')}. https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository
+2. Product Manager Accelerator. Official site. https://www.pmaccelerator.io/
 3. Hyndman, R. J., and Athanasopoulos, G. Forecasting: Principles and Practice, 3rd ed. OTexts, 2021.
 4. Lundberg, S. M., and Lee, S. I. A Unified Approach to Interpreting Model Predictions. NeurIPS, 2017.
 5. Liu, F. T., Ting, K. M., and Zhou, Z. H. Isolation Forest. IEEE ICDM, 2008.
@@ -139,68 +152,147 @@ pytest --cov=skysense
     return text
 
 
-def build_pdf(markdown_text: str, best: pd.DataFrame):
+def build_pdf(d, markdown_text):
     out = REPORTS / "SkySense_Climate_Intelligence_Report.pdf"
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name="CoverTitle", parent=styles["Title"], fontName="Helvetica-Bold", fontSize=25, leading=31, textColor=colors.HexColor("#172A3A"), alignment=TA_CENTER, spaceAfter=20))
-    styles.add(ParagraphStyle(name="Section", parent=styles["Heading1"], fontName="Helvetica-Bold", fontSize=16, leading=20, textColor=colors.HexColor("#2D7DD2"), spaceBefore=14, spaceAfter=8))
-    styles.add(ParagraphStyle(name="Body2", parent=styles["BodyText"], fontSize=9.5, leading=14, spaceAfter=7))
-    doc = SimpleDocTemplate(str(out), pagesize=A4, rightMargin=48, leftMargin=48, topMargin=52, bottomMargin=48,
-                            title="SkySense Climate Intelligence", author="Md. Minhajul Islam")
-    story = [Spacer(1, 1.0*inch), Paragraph("SkySense Climate Intelligence", styles["CoverTitle"]),
-             Paragraph("Global Weather Forecasting, Environmental Analytics, and Explainable Machine Learning", styles["Title"]),
-             Spacer(1, .45*inch), Paragraph("Md. Minhajul Islam", styles["Heading2"]),
-             Paragraph("PM Accelerator Data Science Technical Assessment", styles["BodyText"]),
-             Paragraph("8 December 2026", styles["BodyText"]), PageBreak()]
-    sections = markdown_text.split("\n## ")
-    intro = sections[0].splitlines()[1:]
-    for line in intro:
-        if line.strip(): story.append(Paragraph(line.replace("**", ""), styles["Body2"]))
-    image_map = {
-        "Executive summary": "global_temperature_timeseries.png",
-        "Data cleaning and validation": "temperature_precipitation_distributions.png",
-        "Measured model results": "model_benchmark_rmse.png",
-        "Explainability": "feature_importance.png",
-        "Climate and environmental analysis": "continent_seasonality.png",
-        "Anomaly detection": None,
-    }
-    for section in sections[1:]:
-        lines = section.splitlines(); title = lines[0].strip()
-        story.append(Paragraph(title, styles["Section"]))
-        if title == "Measured model results":
-            table_data = [["Target", "Horizon", "Model", "n", "MAE", "RMSE", "R2"]] + [
-                [r.target, str(int(r.horizon_days)), r.model, f"{int(r.n):,}", f"{r.mae:.3f}", f"{r.rmse:.3f}", f"{r.r2:.3f}"] for _, r in best.iterrows()]
-            table = Table(table_data, colWidths=[82, 46, 118, 55, 48, 48, 48], repeatRows=1)
-            table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#172A3A")),("TEXTCOLOR",(0,0),(-1,0),colors.white),
-                                       ("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),("FONTSIZE",(0,0),(-1,-1),7.5),
-                                       ("GRID",(0,0),(-1,-1),.3,colors.HexColor("#B8C8D8")),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,colors.HexColor("#F1F6FA")])]))
-            story += [table, Spacer(1, 8)]
-        for line in lines[1:]:
-            stripped = line.strip()
-            if not stripped or stripped.startswith("|") or stripped.startswith("```"): continue
-            if stripped.startswith("-"): stripped = "- " + stripped[1:].strip()
-            story.append(Paragraph(stripped.replace("**", "").replace("`", ""), styles["Body2"]))
-        image_name = image_map.get(title)
-        if image_name:
-            path = REPORTS / "figures" / image_name
-            if path.exists():
-                story += [Spacer(1, 6), Image(str(path), width=6.7*inch, height=2.8*inch), Spacer(1, 8)]
+    styles.add(ParagraphStyle(name="Cover", parent=styles["Title"], fontName="Helvetica-Bold", fontSize=28, leading=34, textColor=colors.HexColor("#182833"), alignment=TA_CENTER, spaceAfter=16))
+    styles.add(ParagraphStyle(name="H1x", parent=styles["Heading1"], fontName="Helvetica-Bold", fontSize=17, leading=21, textColor=colors.HexColor("#176B87"), spaceAfter=8))
+    styles.add(ParagraphStyle(name="H2x", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=12, leading=15, textColor=colors.HexColor("#182833"), spaceAfter=5))
+    styles.add(ParagraphStyle(name="Bodyx", parent=styles["BodyText"], fontName="Helvetica", fontSize=9.3, leading=13.4, textColor=colors.HexColor("#263943"), spaceAfter=6))
+    styles.add(ParagraphStyle(name="Smallx", parent=styles["BodyText"], fontName="Helvetica", fontSize=7.7, leading=10.2, textColor=colors.HexColor("#5D6D77"), spaceAfter=4))
+    styles.add(ParagraphStyle(name="Callout", parent=styles["BodyText"], fontName="Helvetica-Bold", fontSize=11, leading=15, textColor=colors.HexColor("#B55D3D"), borderColor=colors.HexColor("#D8C1B7"), borderWidth=1, borderPadding=8, backColor=colors.HexColor("#F7F3F0"), spaceAfter=8))
+    doc = SimpleDocTemplate(str(out), pagesize=A4, rightMargin=42, leftMargin=42, topMargin=48, bottomMargin=42,
+                            title="SkySense Climate Intelligence - Final Scientific Audit Release", author="Md. Minhajul Islam")
+    story = []
 
-    def pages(canvas, document):
-        canvas.saveState(); canvas.setFont("Helvetica", 8); canvas.setFillColor(colors.HexColor("#5D7184"))
-        canvas.drawString(48, 24, "SkySense Climate Intelligence | Independent assessment")
-        canvas.drawRightString(A4[0]-48, 24, f"Page {document.page}"); canvas.restoreState()
-    doc.build(story, onFirstPage=pages, onLaterPages=pages)
+    def h(text):
+        story.append(Paragraph(text, styles["H1x"]))
+        story.append(Spacer(1, 8))
+    def h2(text): story.append(Paragraph(text, styles["H2x"]))
+    def body(text, style="Bodyx"): story.append(Paragraph(text, styles[style]))
+    def page(): story.append(PageBreak())
+    def fig(name, max_w=6.75*inch, max_h=3.35*inch):
+        path = REPORTS / "figures" / name
+        if not path.exists(): return
+        with PILImage.open(path) as im: width, height = im.size
+        scale = min(max_w / width, max_h / height)
+        story.append(Image(str(path), width=width*scale, height=height*scale)); story.append(Spacer(1, 5))
+    def table(frame, widths=None, font=7.2):
+        values = [list(frame.columns)] + [[f"{v:.3f}" if isinstance(v, float) else f"{v:,}" if isinstance(v, int) else str(v) for v in row] for row in frame.itertuples(index=False, name=None)]
+        t = Table(values, colWidths=widths, repeatRows=1, hAlign="LEFT")
+        t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#182833")),("TEXTCOLOR",(0,0),(-1,0),colors.white),
+                               ("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),("FONTNAME",(0,1),(-1,-1),"Helvetica"),
+                               ("FONTSIZE",(0,0),(-1,-1),font),("LEADING",(0,0),(-1,-1),font+2),
+                               ("GRID",(0,0),(-1,-1),.25,colors.HexColor("#C8D2D7")),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,colors.HexColor("#F2F5F6")]),
+                               ("VALIGN",(0,0),(-1,-1),"MIDDLE"), ("ALIGN",(2,1),(-1,-1),"RIGHT")]))
+        story.append(t); story.append(Spacer(1, 7))
+
+    p, c, m, selected, exploratory, ensemble, deep = (d[k] for k in ["profile","cleaning","metrics","selected","exploratory","ensemble","deep"])
+    story += [Spacer(1, 1.05*inch), Paragraph("SkySense Climate Intelligence", styles["Cover"]),
+              Paragraph("Final Scientific Audit and Assessment Release", styles["Title"]), Spacer(1, .35*inch),
+              Paragraph("Global weather forecasting, anomaly analysis, environmental intelligence, and explainable machine learning", styles["Heading2"]),
+              Spacer(1, .55*inch), Paragraph("Md. Minhajul Islam", styles["Heading2"]),
+              Paragraph("PM Accelerator Advanced Data Science Technical Assessment", styles["BodyText"]),
+              Paragraph("8 December 2026", styles["BodyText"]), Spacer(1, .65*inch),
+              Paragraph(f"Verified source snapshot · Kaggle version {p.get('kaggle_version')} · SHA-256 {p['sha256'][:16]}…", styles["Smallx"])]
+    page(); h("Executive summary")
+    body(f"This study analyzes {p['observations']:,} weather API records across {p['unique_locations']:,} coordinate-level locations and evaluates temperature and precipitation snapshot forecasts at 1, 3, and 7 calendar-day horizons.")
+    one = ensemble[(ensemble.target.eq("temperature_celsius")) & ensemble.horizon_days.eq(1)].iloc[0]
+    body(f"The one-day validation-weighted temperature ensemble records {one.rmse:.3f} °C RMSE and reduces error by {one.ensemble_rmse_improvement_vs_persistence_percent:.1f}% against persistence on the same {int(one.n):,} rows. HistGradientBoosting remains slightly stronger at {one.best_individual_rmse:.3f} °C RMSE.", "Callout")
+    h2("Research objectives"); body("The project tests leakage-safe forecasting, examines anomalies and seasonal patterns, analyzes environmental associations, maps sampled locations, and compares complementary explainability methods.")
+    h2("PM Accelerator mission"); body("The official Product Manager Accelerator site describes a mission to break down financial barriers and improve educational fairness. This independent assessment does not imply sponsorship, ownership, or endorsement.")
+    fig("global_temperature_timeseries.png", max_h=3.0*inch)
+    page(); h("Dataset provenance and data quality")
+    provenance = pd.DataFrame([{"Measure":"Kaggle version","Value":p.get("kaggle_version")},{"Measure":"Source rows","Value":p["observations"]},{"Measure":"Fields","Value":p["features"]},{"Measure":"Coordinate locations","Value":p["unique_locations"]},{"Measure":"Clean daily snapshots","Value":c["after_rows"]},{"Measure":"Rows consolidated","Value":c["rows_removed"]},{"Measure":"Range violations set missing","Value":sum(c["physical_range_violations_set_missing"].values())},{"Measure":"Unmapped continent rows","Value":c["unmapped_continent_rows"]}])
+    table(provenance, [180, 220], 8)
+    body(f"The checksum-pinned file spans {p['earliest_timestamp'][:10]} through {p['latest_timestamp'][:10]}. The pipeline interprets last_updated as an API update timestamp. It never relabels snapshots as daily means, extrema, or precipitation totals.")
+    body(f"SHA-256: {p['sha256']}", "Smallx")
+    fig("temperature_precipitation_distributions.png", max_h=3.1*inch)
+    page(); h("Temporal forecasting methodology")
+    body("Target-date partitions reserve the last 60 days for test and the preceding 60 days for validation. Exact location-and-calendar joins create lags, so gaps cannot masquerade as one-day history. Rolling features exclude the current row.")
+    body("Training rows alone fit imputers and the Ridge scaler. Validation RMSE selects individual estimators, ensemble members and inverse-RMSE weights. Validation residuals calibrate split-conformal intervals. The test period supplies reporting only.")
+    method = pd.DataFrame([{"Stage":"Features","Audit control":"Exact calendar lags; shifted rolling windows"},{"Stage":"Preprocessing","Audit control":"Training-only imputation and scaling"},{"Stage":"Selection","Audit control":"Validation RMSE only"},{"Stage":"Uncertainty","Audit control":"Validation residual quantile"},{"Stage":"Reporting","Audit control":"Target-specific held-out test rows"}])
+    table(method, [105, 330], 8)
+    h2("Models"); body("Baselines include persistence and a 30-day historical mean. Global estimators include Ridge, HistGradientBoosting and random forest. A validation-weighted ensemble combines the individual models. ETS, ARIMA and the compact LSTM remain clearly separated when their evaluation populations differ.")
+    page(); h("Anomaly, seasonal, and spatial analysis")
+    body("Location-and-month robust MAD flags complement a multivariate Isolation Forest. The 1% contamination setting defines a review budget and does not estimate labeled anomaly accuracy.")
+    fig("anomaly_review_map.png", max_h=2.75*inch)
+    fig("continent_seasonality.png", max_h=2.75*inch)
+    page(); h("Temperature forecast results")
+    temp = exploratory[exploratory.target.eq("temperature_celsius")][["horizon_days","model","n","mae","rmse","r2","mase"]].copy()
+    temp.columns = ["Horizon","Exploratory lowest test RMSE","n","MAE °C","RMSE °C","R²","MASE"]
+    table(temp, [42, 135, 52, 52, 52, 44, 48], 6.8)
+    body("These lowest test values summarize outcomes after evaluation. They do not select models. The validation-selected performance table is published separately.", "Smallx")
+    fig("temperature_rmse_by_horizon.png", max_h=2.85*inch)
+    fig("temperature_mae_by_horizon.png", max_h=2.85*inch)
+    page(); h("Precipitation forecast results")
+    precip = exploratory[exploratory.target.eq("precip_mm")][["horizon_days","model","n","mae","rmse","r2","rain_f1"]].copy()
+    precip.columns = ["Horizon","Exploratory lowest test RMSE","n","MAE mm","RMSE mm","R²","Rain F1"]
+    table(precip, [42, 135, 52, 52, 52, 44, 48], 6.8)
+    body("Precipitation values represent the supplied snapshot field. Temperature and precipitation errors use incompatible units and never share a unit-bearing axis.", "Smallx")
+    fig("precip_mm_rmse_by_horizon.png", max_h=2.85*inch)
+    fig("precip_mm_mae_by_horizon.png", max_h=2.85*inch)
+    page(); h("Ensemble comparison")
+    cmp = ensemble[["target","horizon_days","n","rmse","persistence_rmse","ensemble_rmse_improvement_vs_persistence_percent","best_individual","best_individual_rmse","ensemble_rmse_improvement_vs_best_individual_percent"]].copy()
+    cmp.columns = ["Target","h","n","Ens. RMSE","Persist. RMSE","vs persist. %","Best individual","Indiv. RMSE","vs indiv. %"]
+    table(cmp, [78, 24, 48, 48, 52, 50, 92, 48, 46], 5.8)
+    body("Positive percentages indicate lower ensemble RMSE. The one-day temperature ensemble improves on persistence by 20.1% but trails HistGradientBoosting by 0.76%. At three and seven days, its advantage over the strongest individual is only 0.10% and 0.17%.")
+    fig("heldout_temperature_forecast.png", max_h=3.0*inch)
+    page(); h("Statistical models and compact LSTM")
+    body("ETS and ARIMA use a representative single location and remain outside the global rankings. The compact LSTM uses 14-day sequences within one location, five inputs, train-only normalization, temporal validation, 5,537 parameters and four CPU epochs.")
+    deep_table = pd.DataFrame([{"Model":"Compact LSTM","Population":"60 top-coverage locations","Test n":deep["n"],"RMSE °C":deep["rmse"],"MAE °C":deep["mae"]},{"Model":"Matched persistence","Population":"Same origins and locations","Test n":deep["n"],"RMSE °C":deep["matched_persistence"]["rmse"],"MAE °C":deep["matched_persistence"]["mae"]}])
+    table(deep_table, [90, 150, 55, 65, 65], 7.2)
+    body(f"The LSTM reduces RMSE by {deep['relative_rmse_improvement_vs_matched_persistence_percent']:.1f}% against matched persistence. Its separate population prevents a fair superiority claim over the global tabular benchmark.", "Callout")
+    fig("lstm_training_validation_loss.png", max_h=3.1*inch)
+    page(); h("Prediction intervals and explainability")
+    temp_ens = m[(m.target.eq("temperature_celsius")) & m.horizon_days.eq(1) & m.model.eq("validation_weighted_ensemble") & m.partition.eq("test")].iloc[0]
+    body(f"The nominal 90% split-conformal interval covers {temp_ens.interval_coverage*100:.1f}% of one-day temperature targets and has a mean width of {temp_ens.interval_width:.3f} °C. Empirical test coverage describes this held-out period and does not guarantee future calibration.")
+    fig("feature_importance.png", max_h=2.65*inch)
+    fig("shap_feature_importance.png", max_h=2.65*inch)
+    page(); h("Environmental and geospatial analysis")
+    env = d["environment"]; top_env = env.loc[env.spearman_pooled.abs().idxmax()]
+    body(f"The strongest absolute pooled Spearman association is {top_env.spearman_pooled:.3f} between {top_env.weather_variable} and {top_env.pollutant} across {int(top_env.n):,} rows. Within-location demeaning reduces stable geographic confounding. Neither view supports causal claims.")
+    fig("correlation_heatmap.png", max_h=3.25*inch)
+    fig("global_pm25_map.png", max_h=2.75*inch)
+    page(); h("Geographic patterns and coverage")
+    body("Country and continent summaries report observations and sampled locations. Maps show supplied coordinates without interpolation. Reviewed translations map previously unresolved country spellings while preserving suspicious one-row city-country pairings for audit.")
+    fig("global_temperature_map.png", max_h=3.1*inch)
+    fig("global_temperature_timeseries.png", max_h=2.75*inch)
+    page(); h("Discussion, limitations, and conclusion")
+    for text in [
+        "The API snapshot schedule differs from a standardized observing network, and geographic coverage remains uneven.",
+        "The 29-month period supports seasonal and available-period weather analysis, not climate-change attribution.",
+        "Extreme rainfall remains sparse. Precipitation is the source snapshot field rather than a verified daily total.",
+        "Air-quality values and calibration follow the source repository. Associations remain observational.",
+        "The models support retrospective assessment. They do not replace operational meteorological services or life-safety systems.",
+    ]: body("• " + text)
+    h2("Conclusion")
+    body("The final audit confirms exact temporal alignment, training-only preprocessing, validation-only selection and weighting, unit-correct figures, empirical interval reporting, and matched-population deep-learning comparison. Temperature forecasts show useful short-horizon skill. Precipitation remains difficult and warrants cautious interpretation.")
+    page(); h("Reproducibility and references")
+    body("Use Python 3.10, install requirements.txt and the editable package, run the dataset downloader, verify the checksum, and execute the commands in README. The tracked reviewer sample opens the dashboard without the raw CSV or ignored Parquet files. A later Kaggle version will not reproduce identical metrics unless the version 1106 checksum-pinned snapshot remains available.")
+    body("1. Elgiriyewithana, N. Global Weather Repository. Kaggle, version 1106. https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository", "Smallx")
+    body("2. Product Manager Accelerator. Official site. https://www.pmaccelerator.io/", "Smallx")
+    body("3. Hyndman, R. J., and Athanasopoulos, G. Forecasting: Principles and Practice, 3rd ed. OTexts, 2021.", "Smallx")
+    body("4. Lundberg, S. M., and Lee, S. I. A Unified Approach to Interpreting Model Predictions. NeurIPS, 2017.", "Smallx")
+    body("5. Liu, F. T., Ting, K. M., and Zhou, Z. H. Isolation Forest. IEEE ICDM, 2008.", "Smallx")
+
+    def footer(canvas, document):
+        canvas.saveState(); canvas.setStrokeColor(colors.HexColor("#CBD5DA")); canvas.line(42, 31, A4[0]-42, 31)
+        canvas.setFont("Helvetica", 7.5); canvas.setFillColor(colors.HexColor("#5D6D77"))
+        canvas.drawString(42, 19, "SkySense Climate Intelligence · Final scientific audit release")
+        canvas.drawRightString(A4[0]-42, 19, f"{document.page}"); canvas.restoreState()
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
     return out
 
 
 def main():
-    profile, cleaning, metrics, best, anomaly, env, importance, deep = measured()
-    text = md_report(profile, cleaning, metrics, best, anomaly, env, importance, deep)
-    md_path = REPORTS / "SkySense_Climate_Intelligence_Report.md"; md_path.write_text(text, encoding="utf-8")
-    pdf_path = build_pdf(text, best)
+    data = load_data()
+    text = build_markdown(data)
+    md_path = REPORTS / "SkySense_Climate_Intelligence_Report.md"
+    md_path.write_text(text, encoding="utf-8")
+    pdf_path = build_pdf(data, text)
+    executive = text[text.index("## Executive summary"):text.index("## Research objectives")]
     DOCS.mkdir(exist_ok=True)
-    executive = text[text.index("## Executive summary"):text.index("## PM Accelerator mission")]
     (DOCS / "EXECUTIVE_FINDINGS.md").write_text(executive, encoding="utf-8")
     print(pdf_path); print(md_path)
 

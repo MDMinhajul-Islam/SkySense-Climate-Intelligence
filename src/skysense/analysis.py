@@ -62,9 +62,12 @@ def generate_analysis(daily: pd.DataFrame, reports: Path) -> dict[str, pd.DataFr
         temperature_celsius=("temperature_celsius", "mean"), precip_mm=("precip_mm", "mean"),
         observations=("location_id", "nunique"))
     fig, ax = plt.subplots(figsize=(13, 5))
-    ax.plot(global_daily.date, global_daily.temperature_celsius, color="#ef8354", linewidth=1.2)
-    ax.set(title="Available-Location Mean Temperature by Update Date", xlabel="Date", ylabel="Temperature (°C)")
-    note = "Composition varies by date; this is available-period weather variability, not a climate-change trend."
+    ax.plot(global_daily.date, global_daily.temperature_celsius, color="#d56745", linewidth=1.3, label="Available-location mean")
+    ax.set(title="Available-Location Mean Temperature and Sampling Coverage", xlabel="Update date", ylabel="Temperature (°C)")
+    coverage_ax = ax.twinx()
+    coverage_ax.fill_between(global_daily.date, 0, global_daily.observations, color="#9eb8c7", alpha=.22, label="Reporting locations")
+    coverage_ax.set_ylabel("Reporting locations")
+    note = "Changes can reflect sampling composition; this is available-period weather variability, not a climate-change trend."
     ax.text(.01, .02, note, transform=ax.transAxes, fontsize=8)
     _save(fig, figures / "global_temperature_timeseries.png")
 
@@ -82,6 +85,14 @@ def generate_analysis(daily: pd.DataFrame, reports: Path) -> dict[str, pd.DataFr
     ax.set(title=f"Global Temperature Snapshots — {latest_date.date()} (sampled cities)",
            xlabel="Longitude", ylabel="Latitude", xlim=(-180, 180), ylim=(-90, 90))
     _save(fig, figures / "global_temperature_map.png")
+
+    fig, ax = plt.subplots(figsize=(13, 6))
+    air_scatter = ax.scatter(latest.longitude, latest.latitude, c=latest["air_quality_PM2.5"],
+                             cmap="magma_r", s=25, alpha=.8, edgecolors="none")
+    fig.colorbar(air_scatter, ax=ax, label="PM2.5 (source units)")
+    ax.set(title=f"Global PM2.5 Snapshots — {latest_date.date()} (sampled cities)",
+           xlabel="Longitude", ylabel="Latitude", xlim=(-180, 180), ylim=(-90, 90))
+    _save(fig, figures / "global_pm25_map.png")
 
     # Pooled and within-location (demeaned) pollutant-weather associations.
     assoc_rows = []
@@ -115,11 +126,32 @@ def generate_model_figures(metrics: pd.DataFrame, predictions: pd.DataFrame, imp
     figures = reports / "figures"
     test = metrics[(metrics.partition == "test") & metrics.model.isin([
         "persistence", "ridge", "hist_gradient_boosting", "random_forest", "validation_weighted_ensemble"])]
-    if not test.empty:
-        fig, ax = plt.subplots(figsize=(13, 6))
-        sns.barplot(data=test, x="horizon_days", y="rmse", hue="model", errorbar=None, ax=ax)
-        ax.set(title="Leakage-Free Test RMSE by Forecast Horizon", xlabel="Forecast horizon (days)", ylabel="RMSE (target units)")
-        _save(fig, figures / "model_benchmark_rmse.png")
+    labels = {
+        "persistence": "Persistence", "ridge": "Ridge",
+        "hist_gradient_boosting": "HistGradientBoosting",
+        "random_forest": "Random forest",
+        "validation_weighted_ensemble": "Validation-weighted ensemble",
+    }
+    for target, target_label, unit in [
+        ("temperature_celsius", "Temperature", "°C"),
+        ("precip_mm", "Precipitation snapshot", "mm"),
+    ]:
+        target_metrics = test[test.target.eq(target)].copy()
+        target_metrics["model_label"] = target_metrics.model.map(labels)
+        for metric, metric_label in [("rmse", "RMSE"), ("mae", "MAE")]:
+            fig, ax = plt.subplots(figsize=(13, 6))
+            sns.lineplot(data=target_metrics, x="horizon_days", y=metric, hue="model_label",
+                         marker="o", linewidth=2, errorbar=None, ax=ax, palette="colorblind")
+            counts = target_metrics.groupby("horizon_days")["n"].max().astype(int)
+            count_note = "; ".join(f"h={h}: n={n:,}" for h, n in counts.items())
+            ax.set(title=f"Leakage-Free Test {target_label} {metric_label} by Forecast Horizon",
+                   xlabel="Forecast horizon (calendar days)", ylabel=f"{metric_label} ({unit})",
+                   xticks=sorted(target_metrics.horizon_days.unique()))
+            ax.text(.01, -.19, count_note + ". Same target-specific test rows across models.",
+                    transform=ax.transAxes, fontsize=9)
+            ax.legend(title="Model", frameon=False, bbox_to_anchor=(1.01, 1), loc="upper left")
+            filename = f"{target.replace('_celsius', '')}_{metric}_by_horizon.png"
+            _save(fig, figures / filename)
     temp = predictions[(predictions.target == "temperature_celsius") & (predictions.horizon_days == 1)].copy()
     if not temp.empty:
         location = temp.location_id.value_counts().index[0]

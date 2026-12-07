@@ -1,0 +1,8 @@
+{
+  "mode": "lightweight reviewer artifacts",
+  "weather_rows": 14381,
+  "anomaly_rows": 3720,
+  "full_daily_rows": 170511,
+  "sampling": "every 12th sorted daily row plus all latest-date rows; anomaly flags plus deterministic background",
+  "not_for_metric_recalculation": true
+}

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from skysense.features import build_features, make_split
 from skysense.models import train_task
 
@@ -14,3 +16,8 @@ def test_small_forecast_training_and_precipitation_validity(daily_fixture, tmp_p
     assert not importance.empty
     assert (predictions["validation_weighted_ensemble"] >= 0).all()
     assert (tmp_path / "precip_mm_h1_metadata.json").exists()
+    metadata = json.loads((tmp_path / "precip_mm_h1_metadata.json").read_text())
+    assert abs(sum(metadata["ensemble_weights"].values()) - 1) < 1e-12
+    assert set(metadata["ensemble_models"]).issubset({"ridge", "hist_gradient_boosting", "random_forest"})
+    assert (predictions["ensemble_lower_90"] <= predictions["validation_weighted_ensemble"]).all()
+    assert (predictions["validation_weighted_ensemble"] <= predictions["ensemble_upper_90"]).all()

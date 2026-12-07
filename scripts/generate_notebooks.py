@@ -35,8 +35,9 @@ m=pd.read_csv('reports/metrics/model_metrics.csv')
 m[(m.model=='validation_weighted_ensemble') & (m.partition=='test')]"""),
     ("10_model_evaluation.ipynb", "Model evaluation", """import pandas as pd
 from IPython.display import Image, display
-display(Image(filename='reports/figures/model_benchmark_rmse.png'))
-pd.read_csv('reports/metrics/best_models_by_task.csv')"""),
+display(Image(filename='reports/figures/temperature_rmse_by_horizon.png'))
+display(Image(filename='reports/figures/precip_mm_rmse_by_horizon.png'))
+pd.read_csv('reports/metrics/validation_selected_test_performance.csv')"""),
     ("11_climate_analysis.ipynb", "Available-period climate pattern analysis", """import pandas as pd
 from IPython.display import Image, display
 display(Image(filename='reports/figures/continent_seasonality.png'))

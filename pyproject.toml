@@ -11,13 +11,14 @@ requires-python = ">=3.10,<3.14"
 license = "MIT"
 authors = [{name = "Md. Minhajul Islam"}]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["skysense", "api"]
+package-dir = { skysense = "src/skysense", api = "api" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
-pythonpath = ["src"]
+pythonpath = [".", "src"]
 
 
 [tool.coverage.run]

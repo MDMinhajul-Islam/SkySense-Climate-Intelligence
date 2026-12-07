@@ -36,6 +36,26 @@ PHYSICAL_RANGES: dict[str, tuple[float, float]] = {
     "air_quality_PM10": (0, 10000),
 }
 
+KNOWN_SNAPSHOTS = {
+    "be39946635a451996421eaaacfba0d0b5727c6a599f3a57566f79ec2ac8ecb56": {
+        "kaggle_version": 1106,
+        "kaggle_last_updated_utc": "2026-10-13T05:48:05.777Z",
+        "source_bytes": 45066643,
+    }
+}
+
+# Reviewed translations and legacy spellings unresolved by country_converter.
+# Turkey follows the UN M49 placement in Western Asia; suspect source city/country
+# pairings remain documented rather than silently corrected.
+CONTINENT_ALIASES = {
+    "Kyrghyzstan": "Asia", "Bélgica": "Europe", "Estonie": "Europe",
+    "Inde": "Asia", "Jemen": "Asia", "Komoren": "Africa",
+    "Letonia": "Europe", "Malásia": "Asia", "Marrocos": "Africa",
+    "Polônia": "Europe", "Saudi Arabien": "Asia", "Südkorea": "Asia",
+    "Turkménistan": "Asia", "Гватемала": "America", "Польша": "Europe",
+    "Турция": "Asia", "كولومبيا": "America", "火鸡": "Asia",
+}
+
 
 def file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -60,11 +80,16 @@ def profile_dataset(frame: pd.DataFrame, source: Path) -> dict[str, Any]:
     timestamp = pd.to_datetime(frame["last_updated"], errors="coerce")
     locations = frame[["country", "location_name", "latitude", "longitude"]].drop_duplicates()
     memory = int(frame.memory_usage(deep=True).sum())
+    checksum = file_sha256(source)
+    known = KNOWN_SNAPSHOTS.get(checksum, {})
     return {
         "dataset_id": "nelgiriyewithana/global-weather-repository",
         "source_file": source.name,
         "source_bytes": source.stat().st_size,
-        "sha256": file_sha256(source),
+        "sha256": checksum,
+        "kaggle_version": known.get("kaggle_version"),
+        "kaggle_last_updated_utc": known.get("kaggle_last_updated_utc"),
+        "snapshot_identity": "checksum-pinned" if known else "unrecognized-current-download",
         "observations": int(len(frame)),
         "features": int(frame.shape[1]),
         "columns": frame.columns.tolist(),
@@ -119,10 +144,7 @@ def clean_data(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
 
     # Convert unique labels once. The source occasionally includes translated or
     # mojibake country labels; those are retained and reported as unmapped.
-    unique_countries = frame["country"].drop_duplicates().tolist()
-    converted = coco.convert(names=unique_countries, to="continent", not_found="Unmapped")
-    continent_map = dict(zip(unique_countries, converted))
-    frame["continent"] = frame["country"].map(continent_map).fillna("Unmapped")
+    frame["continent"] = map_continents(frame["country"])
     frame["hemisphere"] = np.where(frame["latitude"] >= 0, "Northern", "Southern")
     numeric = frame.select_dtypes(include="number").columns
     infinite = int(np.isinf(frame[numeric].to_numpy(dtype=float, na_value=np.nan)).sum())
@@ -142,6 +164,18 @@ def clean_data(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
         "daily_semantics": "latest API snapshot per location and calendar date",
     }
     return frame, report
+
+
+def map_continents(countries: pd.Series) -> pd.Series:
+    """Map country labels transparently, including reviewed translations."""
+    unique_countries = countries.drop_duplicates().tolist()
+    unresolved = [name for name in unique_countries if name not in CONTINENT_ALIASES]
+    converted = coco.convert(names=unresolved, to="continent", not_found="Unmapped")
+    continent_map = dict(zip(unresolved, converted)) | CONTINENT_ALIASES
+    mapped = countries.map(continent_map).astype("object")
+    # country_converter may truncate a custom not-found marker to "U" when it
+    # returns a fixed-width NumPy string array. Normalize all such sentinels.
+    return mapped.mask(mapped.isin(["U", "not found", ""]), "Unmapped").fillna("Unmapped")
 
 
 def save_profile_artifacts(raw: pd.DataFrame, clean: pd.DataFrame, source: Path, report_dir: Path) -> None:

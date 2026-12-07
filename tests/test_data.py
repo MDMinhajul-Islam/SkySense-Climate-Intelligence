@@ -3,7 +3,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from skysense.data import RAW_COLUMNS, clean_data
+from skysense.data import RAW_COLUMNS, clean_data, map_continents
 
 
 def raw_row(**updates):
@@ -39,4 +39,9 @@ def test_cleaning_keeps_latest_location_day_and_flags_physical_error():
 def test_invalid_schema_is_detectable():
     assert "last_updated" in RAW_COLUMNS
     assert len(RAW_COLUMNS) == 41
+
+
+def test_reviewed_country_translations_have_explicit_continents():
+    mapped = map_continents(pd.Series(["Kyrghyzstan", "Bélgica", "Турция", "火鸡", "Unknown Label"]))
+    assert mapped.tolist() == ["Asia", "Europe", "Asia", "Asia", "Unmapped"]
 

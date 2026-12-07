@@ -33,6 +33,13 @@ def test_all_notebooks_are_executed():
 
 def test_final_report_and_presentation_exist():
     report = ROOT / "reports/SkySense_Climate_Intelligence_Report.pdf"
-    deck = ROOT / "presentation/SkySense_Research_Presentation_v3.pptx"
+    deck = ROOT / "presentation/SkySense_Research_Presentation.pptx"
     assert report.stat().st_size > 500_000
     assert deck.stat().st_size > 500_000
+
+
+def test_unit_specific_benchmark_figures_replace_mixed_target_chart():
+    figures = ROOT / "reports/figures"
+    assert (figures / "temperature_rmse_by_horizon.png").exists()
+    assert (figures / "precip_mm_rmse_by_horizon.png").exists()
+    assert not (figures / "model_benchmark_rmse.png").exists()

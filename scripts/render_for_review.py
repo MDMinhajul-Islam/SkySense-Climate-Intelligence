@@ -1,7 +1,7 @@
 """Render PDF pages and build contact sheets for visual QA only."""
 from pathlib import Path
 
-import fitz
+import pymupdf as fitz
 from PIL import Image, ImageOps, ImageDraw
 
 

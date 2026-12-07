@@ -1,6 +1,4 @@
 ## Executive summary
 
-This study analyzed 170,928 source observations with 41 fields across 211 country or territory labels and 490 coordinate-level locations. The snapshot covers 2024-05-16 through 2026-10-13. The cleaning pipeline produced 170,511 latest-per-location daily snapshots and removed 417 duplicate intraday records or invalid rows.
-
-The primary evaluation uses chronological target-date partitions. Model selection and ensemble weights use validation data only. The final test window remains untouched until evaluation. The lowest RMSE in the combined benchmark was 1.073 for precip_mm at 1 day(s) using validation_weighted_ensemble. Cross-target RMSE values are not directly comparable because their units differ.
+This study analyzes 170,928 weather API records across 490 coordinate-level locations. It produces 170,511 latest-per-location daily snapshots and evaluates temperature and precipitation snapshot forecasts at 1, 3, and 7 calendar-day horizons. The one-day validation-weighted temperature ensemble reduces RMSE by 20.1% against persistence on the same 11,335 test rows. HistGradientBoosting remains slightly stronger at one day: 2.636 °C RMSE versus 2.656 °C for the ensemble.
 

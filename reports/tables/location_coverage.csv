@@ -70,7 +70,7 @@ Burkina Faso,Ouagadougou,Burkina Faso|Ouagadougou|12.3703|-1.5247,2024-10-03,202
 Burkina Faso,Ouagadougou,Burkina Faso|Ouagadougou|12.37|-1.52,2024-05-16,2024-10-02,137,12.37,-1.52,Africa,140,97.85714285714286
 Burundi,Bujumbura,Burundi|Bujumbura|-3.3761|29.36,2024-10-03,2026-10-13,740,-3.3761,29.36,Africa,741,99.86504723346829
 Burundi,Bujumbura,Burundi|Bujumbura|-3.38|29.36,2024-05-16,2024-10-02,138,-3.38,29.36,Africa,140,98.57142857142857
-Bélgica,Bern,Bélgica|Bern|51.1|4.75,2024-07-13,2024-07-13,1,51.1,4.75,Unmapped,1,100.0
+Bélgica,Bern,Bélgica|Bern|51.1|4.75,2024-07-13,2024-07-13,1,51.1,4.75,Europe,1,100.0
 Cambodia,Phnom Penh,Cambodia|Phnom Penh|11.55|104.9167,2024-10-03,2026-10-13,737,11.55,104.9167,Asia,741,99.46018893387314
 Cambodia,Phnom Penh,Cambodia|Phnom Penh|11.55|104.92,2024-05-16,2024-10-02,137,11.55,104.92,Asia,140,97.85714285714286
 Cambodia,Phnum Penh,Cambodia|Phnum Penh|11.55|104.9167,2026-06-04,2026-06-04,1,11.55,104.9167,Asia,1,100.0
@@ -134,7 +134,7 @@ Eritrea,Asmara,Eritrea|Asmara|15.3333|38.9333,2024-10-03,2026-10-13,740,15.3333,
 Eritrea,Asmara,Eritrea|Asmara|15.33|38.93,2024-05-16,2024-10-02,138,15.33,38.93,Africa,140,98.57142857142857
 Estonia,Tallinn,Estonia|Tallinn|59.4339|24.7281,2024-10-03,2026-10-13,738,59.4339,24.7281,Europe,741,99.59514170040485
 Estonia,Tallinn,Estonia|Tallinn|59.43|24.73,2024-05-16,2024-10-02,137,59.43,24.73,Europe,140,97.85714285714286
-Estonie,Tallinn,Estonie|Tallinn|59.43|24.73,2024-07-13,2024-07-13,1,59.43,24.73,Unmapped,1,100.0
+Estonie,Tallinn,Estonie|Tallinn|59.43|24.73,2024-07-13,2024-07-13,1,59.43,24.73,Europe,1,100.0
 Ethiopia,Addis Ababa,Ethiopia|Addis Ababa|9.0333|38.7,2024-10-03,2026-10-13,739,9.0333,38.7,Africa,741,99.73009446693658
 Ethiopia,Addis Ababa,Ethiopia|Addis Ababa|9.03|38.7,2024-05-16,2024-10-02,135,9.03,38.7,Africa,140,96.42857142857143
 Ethiopia,Addis Abeba,Ethiopia|Addis Abeba|9.0333|38.7,2026-06-04,2026-06-04,1,9.0333,38.7,Africa,1,100.0
@@ -178,7 +178,7 @@ Iceland,Grindavik,Iceland|Grindavik|63.83|-22.43,2024-05-16,2024-06-19,35,63.83,
 Iceland,Reykjavik,Iceland|Reykjavik|64.15|-21.95,2024-06-25,2026-06-04,285,64.15,-21.95,Europe,710,40.140845070422536
 Iceland,Vestmannaeyjar,Iceland|Vestmannaeyjar|63.365|-20.2075,2024-10-03,2025-08-20,322,63.365,-20.2075,Europe,322,100.0
 Iceland,Vestmannaeyjar,Iceland|Vestmannaeyjar|63.37|-20.21,2024-06-20,2024-10-02,102,63.37,-20.21,Europe,105,97.14285714285714
-Inde,New Delhi,Inde|New Delhi|28.6|77.2,2024-07-13,2024-07-13,1,28.6,77.2,Unmapped,1,100.0
+Inde,New Delhi,Inde|New Delhi|28.6|77.2,2024-07-13,2024-07-13,1,28.6,77.2,Asia,1,100.0
 India,New Delhi,India|New Delhi|28.6|77.2,2024-05-16,2026-10-13,875,28.6,77.2,Asia,881,99.31895573212259
 Indonesia,Bali,Indonesia|Bali|-0.1395|98.186,2026-06-04,2026-06-04,1,-0.1395,98.186,Asia,1,100.0
 Indonesia,Bali,Indonesia|Bali|-0.14|98.19,2024-06-25,2024-06-25,1,-0.14,98.19,Asia,1,100.0
@@ -207,7 +207,7 @@ Jamaica,Port Royal,Jamaica|Port Royal|17.9333|-76.85,2024-10-03,2025-08-20,318,1
 Jamaica,Port Royal,Jamaica|Port Royal|17.93|-76.85,2024-06-20,2024-10-02,102,17.93,-76.85,America,105,97.14285714285714
 Japan,Tokyo,Japan|Tokyo|35.6895|139.6917,2024-10-03,2026-10-13,740,35.6895,139.6917,Asia,741,99.86504723346829
 Japan,Tokyo,Japan|Tokyo|35.69|139.69,2024-05-16,2024-10-02,137,35.69,139.69,Asia,140,97.85714285714286
-Jemen,Sanaa,Jemen|Sanaa|15.35|44.21,2024-07-13,2024-07-13,1,15.35,44.21,Unmapped,1,100.0
+Jemen,Sanaa,Jemen|Sanaa|15.35|44.21,2024-07-13,2024-07-13,1,15.35,44.21,Asia,1,100.0
 Jordan,Amman,Jordan|Amman|31.95|35.93,2024-05-16,2024-10-02,138,31.95,35.93,Asia,140,98.57142857142857
 Jordan,Amman,Jordan|Amman|31.95|35.9333,2024-10-03,2026-10-13,738,31.95,35.9333,Asia,741,99.59514170040485
 Kazakhstan,Astana,Kazakhstan|Astana|51.1811|71.4278,2024-10-03,2026-10-13,738,51.1811,71.4278,Asia,741,99.59514170040485
@@ -218,14 +218,14 @@ Kenya,Nairobi,Kenya|Nairobi|-1.2833|36.8167,2024-10-03,2026-10-13,739,-1.2833,36
 Kenya,Nairobi,Kenya|Nairobi|-1.28|36.82,2024-05-16,2024-10-02,138,-1.28,36.82,Africa,140,98.57142857142857
 Kiribati,Tarawa,Kiribati|Tarawa|-0.8833|169.5333,2024-10-03,2026-10-13,739,-0.8833,169.5333,Oceania,741,99.73009446693658
 Kiribati,Tarawa,Kiribati|Tarawa|-0.88|169.53,2024-05-16,2024-10-02,136,-0.88,169.53,Oceania,140,97.14285714285714
-Komoren,Moroni,Komoren|Moroni|-12.35|43.85,2024-07-13,2024-07-13,1,-12.35,43.85,Unmapped,1,100.0
+Komoren,Moroni,Komoren|Moroni|-12.35|43.85,2024-07-13,2024-07-13,1,-12.35,43.85,Africa,1,100.0
 Kosovo,Pristina,Kosovo|Pristina|42.6727|21.1669,2026-06-04,2026-06-04,1,42.6727,21.1669,Europe,1,100.0
 Kosovo,Pristina,Kosovo|Pristina|42.67|21.17,2024-06-25,2024-06-25,1,42.67,21.17,Europe,1,100.0
 Kuwait,Kuwait,Kuwait|Kuwait|29.37|47.98,2024-07-13,2024-07-13,1,29.37,47.98,Asia,1,100.0
 Kuwait,Kuwait City,Kuwait|Kuwait City|29.3667|47.96,2024-10-03,2026-10-13,738,29.3667,47.96,Asia,741,99.59514170040485
 Kuwait,Kuwait City,Kuwait|Kuwait City|29.37|47.96,2024-05-16,2024-10-02,137,29.37,47.96,Asia,140,97.85714285714286
-Kyrghyzstan,Bishkek,Kyrghyzstan|Bishkek|42.8731|74.6003,2024-10-03,2026-10-13,739,42.8731,74.6003,Unmapped,741,99.73009446693658
-Kyrghyzstan,Bishkek,Kyrghyzstan|Bishkek|42.87|74.6,2024-05-16,2024-10-02,137,42.87,74.6,Unmapped,140,97.85714285714286
+Kyrghyzstan,Bishkek,Kyrghyzstan|Bishkek|42.8731|74.6003,2024-10-03,2026-10-13,739,42.8731,74.6003,Asia,741,99.73009446693658
+Kyrghyzstan,Bishkek,Kyrghyzstan|Bishkek|42.87|74.6,2024-05-16,2024-10-02,137,42.87,74.6,Asia,140,97.85714285714286
 Lao People's Democratic Republic,Vientiane,Lao People's Democratic Republic|Vientiane|17.9667|102.6,2026-06-04,2026-06-04,1,17.9667,102.6,Asia,1,100.0
 Lao People's Democratic Republic,Vientiane,Lao People's Democratic Republic|Vientiane|17.97|102.6,2024-06-25,2024-06-25,1,17.97,102.6,Asia,1,100.0
 Latvia,Riga,Latvia|Riga|56.95|24.1,2024-05-16,2026-10-13,875,56.95,24.1,Europe,881,99.31895573212259
@@ -233,7 +233,7 @@ Lebanon,Beirut,Lebanon|Beirut|33.8719|35.5097,2024-10-03,2026-10-13,739,33.8719,
 Lebanon,Beirut,Lebanon|Beirut|33.87|35.51,2024-05-16,2024-10-02,137,33.87,35.51,Asia,140,97.85714285714286
 Lesotho,Maseru,Lesotho|Maseru|-29.3167|27.4833,2024-10-03,2026-10-13,738,-29.3167,27.4833,Africa,741,99.59514170040485
 Lesotho,Maseru,Lesotho|Maseru|-29.32|27.48,2024-05-16,2024-10-02,137,-29.32,27.48,Africa,140,97.85714285714286
-Letonia,Riga,Letonia|Riga|56.95|24.1,2024-07-13,2024-07-13,1,56.95,24.1,Unmapped,1,100.0
+Letonia,Riga,Letonia|Riga|56.95|24.1,2024-07-13,2024-07-13,1,56.95,24.1,Europe,1,100.0
 Liberia,Monrovia,Liberia|Monrovia|6.3106|-10.8047,2024-10-03,2026-10-13,739,6.3106,-10.8047,Africa,741,99.73009446693658
 Liberia,Monrovia,Liberia|Monrovia|6.31|-10.8,2024-05-16,2024-10-02,137,6.31,-10.8,Africa,140,97.85714285714286
 Libya,Tripoli,Libya|Tripoli|32.8925|13.18,2026-06-04,2026-06-04,1,32.8925,13.18,Africa,1,100.0
@@ -262,8 +262,8 @@ Maldives,Male,Maldives|Male|4.17|73.5,2024-06-25,2024-06-25,1,4.17,73.5,Asia,1,1
 Mali,Bamako,Mali|Bamako|12.65|-8.0,2024-05-16,2026-10-13,876,12.65,-8.0,Africa,881,99.43246311010216
 Malta,Valletta,Malta|Valletta|35.8997|14.5147,2024-10-03,2026-10-13,740,35.8997,14.5147,Europe,741,99.86504723346829
 Malta,Valletta,Malta|Valletta|35.9|14.51,2024-05-16,2024-10-02,138,35.9,14.51,Europe,140,98.57142857142857
-Malásia,Ivory Ivory Ban,Malásia|Ivory Ivory Ban|4.63|118.37,2024-07-13,2024-07-13,1,4.63,118.37,Unmapped,1,100.0
-Marrocos,Morocco City,Marrocos|Morocco City|31.63|-8.0,2024-07-13,2024-07-13,1,31.63,-8.0,Unmapped,1,100.0
+Malásia,Ivory Ivory Ban,Malásia|Ivory Ivory Ban|4.63|118.37,2024-07-13,2024-07-13,1,4.63,118.37,Asia,1,100.0
+Marrocos,Morocco City,Marrocos|Morocco City|31.63|-8.0,2024-07-13,2024-07-13,1,31.63,-8.0,Africa,1,100.0
 Marshall Islands,Majuro,Marshall Islands|Majuro|7.1|171.38,2024-05-16,2024-10-02,138,7.1,171.38,Oceania,140,98.57142857142857
 Marshall Islands,Majuro,Marshall Islands|Majuro|7.1|171.3833,2024-10-03,2026-10-13,739,7.1,171.3833,Oceania,741,99.73009446693658
 Mauritania,Nouakchott,Mauritania|Nouakchott|18.0864|-15.9753,2024-10-03,2026-10-13,738,18.0864,-15.9753,Africa,741,99.59514170040485
@@ -344,7 +344,7 @@ Philippines,Kiyabo,Philippines|Kiyabo|14.6|120.98,2024-07-13,2024-07-13,1,14.6,1
 Philippines,Manila,Philippines|Manila|14.6042|120.9822,2024-10-03,2026-10-13,739,14.6042,120.9822,Asia,741,99.73009446693658
 Philippines,Manila,Philippines|Manila|14.6|120.98,2024-05-16,2024-10-02,136,14.6,120.98,Asia,140,97.14285714285714
 Poland,Warsaw,Poland|Warsaw|52.25|21.0,2024-05-16,2026-10-13,878,52.25,21.0,Europe,881,99.6594778660613
-Polônia,Moldova,Polônia|Moldova|53.33|21.62,2024-07-13,2024-07-13,1,53.33,21.62,Unmapped,1,100.0
+Polônia,Moldova,Polônia|Moldova|53.33|21.62,2024-07-13,2024-07-13,1,53.33,21.62,Europe,1,100.0
 Portugal,Lisbon,Portugal|Lisbon|38.7167|-9.1333,2024-10-03,2026-10-13,740,38.7167,-9.1333,Europe,741,99.86504723346829
 Portugal,Lisbon,Portugal|Lisbon|38.72|-9.13,2024-05-16,2024-10-02,136,38.72,-9.13,Europe,140,97.14285714285714
 Qatar,Doha,Qatar|Doha|25.2867|51.5333,2024-10-03,2026-10-13,737,25.2867,51.5333,Asia,741,99.46018893387314
@@ -371,7 +371,7 @@ San Marino,San Marino,San Marino|San Marino|43.9333|12.45,2024-10-03,2026-10-13,
 San Marino,San Marino,San Marino|San Marino|43.93|12.45,2024-05-16,2024-10-02,134,43.93,12.45,Europe,140,95.71428571428571
 Saudi Arabia,Riyadh,Saudi Arabia|Riyadh|24.6408|46.7728,2024-10-03,2026-10-13,739,24.6408,46.7728,Asia,741,99.73009446693658
 Saudi Arabia,Riyadh,Saudi Arabia|Riyadh|24.64|46.77,2024-05-16,2024-10-02,137,24.64,46.77,Asia,140,97.85714285714286
-Saudi Arabien,Ar Riyadh,Saudi Arabien|Ar Riyadh|24.64|46.77,2024-07-13,2024-07-13,1,24.64,46.77,Unmapped,1,100.0
+Saudi Arabien,Ar Riyadh,Saudi Arabien|Ar Riyadh|24.64|46.77,2024-07-13,2024-07-13,1,24.64,46.77,Asia,1,100.0
 Senegal,Dakar,Senegal|Dakar|14.6708|-17.4381,2024-10-03,2026-10-13,740,14.6708,-17.4381,Africa,741,99.86504723346829
 Senegal,Dakar,Senegal|Dakar|14.67|-17.44,2024-05-16,2024-10-02,138,14.67,-17.44,Africa,140,98.57142857142857
 Senegal,Mbabane,Senegal|Mbabane|14.4833|-15.2667,2026-06-05,2026-10-13,131,14.4833,-15.2667,Africa,131,100.0
@@ -412,7 +412,7 @@ Switzerland,Bern,Switzerland|Bern|46.9167|7.4667,2024-10-03,2026-10-13,740,46.91
 Switzerland,Bern,Switzerland|Bern|46.92|7.47,2024-05-16,2024-10-02,137,46.92,7.47,Europe,140,97.85714285714286
 Switzerland,S-Chanf,Switzerland|S-Chanf|46.6167|9.9833,2025-08-21,2026-05-27,50,46.6167,9.9833,Europe,280,17.857142857142858
 Syria,Damascus,Syria|Damascus|33.5|36.3,2024-05-16,2026-10-13,876,33.5,36.3,Asia,881,99.43246311010216
-Südkorea,Seoul,Südkorea|Seoul|37.57|127.0,2024-07-13,2024-07-13,1,37.57,127.0,Unmapped,1,100.0
+Südkorea,Seoul,Südkorea|Seoul|37.57|127.0,2024-07-13,2024-07-13,1,37.57,127.0,Asia,1,100.0
 Tajikistan,Dushanbe,Tajikistan|Dushanbe|38.56|68.77,2024-05-16,2024-10-02,137,38.56,68.77,Asia,140,97.85714285714286
 Tajikistan,Dushanbe,Tajikistan|Dushanbe|38.56|68.7739,2024-10-03,2026-10-13,738,38.56,68.7739,Asia,741,99.59514170040485
 Tanzania,Dodoma,Tanzania|Dodoma|-6.1833|35.75,2024-10-03,2026-10-13,738,-6.1833,35.75,Africa,741,99.59514170040485
@@ -439,7 +439,7 @@ Turkey,Yaren,Turkey|Yaren|39.55|27.6167,2024-10-03,2026-10-13,738,39.55,27.6167,
 Turkey,Yaren,Turkey|Yaren|39.55|27.62,2024-05-16,2024-10-02,136,39.55,27.62,Asia,140,97.14285714285714
 Turkmenistan,Ashgabat,Turkmenistan|Ashgabat|37.95|58.38,2024-05-16,2024-10-02,137,37.95,58.38,Asia,140,97.85714285714286
 Turkmenistan,Ashgabat,Turkmenistan|Ashgabat|37.95|58.3833,2024-10-03,2026-10-13,739,37.95,58.3833,Asia,741,99.73009446693658
-Turkménistan,Krasnyy Turkmenistan,Turkménistan|Krasnyy Turkmenistan|37.7|65.37,2024-07-13,2024-07-13,1,37.7,65.37,Unmapped,1,100.0
+Turkménistan,Krasnyy Turkmenistan,Turkménistan|Krasnyy Turkmenistan|37.7|65.37,2024-07-13,2024-07-13,1,37.7,65.37,Asia,1,100.0
 Tuvalu,Funafuti,Tuvalu|Funafuti|-8.5167|179.2167,2024-10-03,2026-10-13,738,-8.5167,179.2167,Oceania,741,99.59514170040485
 Tuvalu,Funafuti,Tuvalu|Funafuti|-8.52|179.22,2024-05-16,2024-10-02,138,-8.52,179.22,Oceania,140,98.57142857142857
 USA United States of America,Grenada,USA United States of America|Grenada|33.78|-89.81,2024-06-25,2024-06-25,1,33.78,-89.81,America,1,100.0
@@ -484,8 +484,8 @@ Zambia,Lusaka,Zambia|Lusaka|-15.4167|28.2833,2024-10-03,2026-10-13,739,-15.4167,
 Zambia,Lusaka,Zambia|Lusaka|-15.42|28.28,2024-05-16,2024-10-02,138,-15.42,28.28,Africa,140,98.57142857142857
 Zimbabwe,Harare,Zimbabwe|Harare|-17.8178|31.0447,2024-10-03,2026-10-13,739,-17.8178,31.0447,Africa,741,99.73009446693658
 Zimbabwe,Harare,Zimbabwe|Harare|-17.82|31.04,2024-05-16,2024-10-02,136,-17.82,31.04,Africa,140,97.14285714285714
-Гватемала,New Guatemala,Гватемала|New Guatemala|14.62|-90.53,2024-07-13,2024-07-13,1,14.62,-90.53,Unmapped,1,100.0
-Польша,Beirut,Польша|Beirut|51.12|17.53,2024-07-13,2024-07-13,1,51.12,17.53,Unmapped,1,100.0
-Турция,Yaren,Турция|Yaren|39.55|27.62,2024-07-13,2024-07-13,1,39.55,27.62,Unmapped,1,100.0
-كولومبيا,Costa Rica,كولومبيا|Costa Rica|6.43|-70.92,2024-07-13,2024-07-13,1,6.43,-70.92,Unmapped,1,100.0
-火鸡,-Kingdom,火鸡|-Kingdom|38.85|34.65,2024-07-13,2024-07-13,1,38.85,34.65,Unmapped,1,100.0
+Гватемала,New Guatemala,Гватемала|New Guatemala|14.62|-90.53,2024-07-13,2024-07-13,1,14.62,-90.53,America,1,100.0
+Польша,Beirut,Польша|Beirut|51.12|17.53,2024-07-13,2024-07-13,1,51.12,17.53,Europe,1,100.0
+Турция,Yaren,Турция|Yaren|39.55|27.62,2024-07-13,2024-07-13,1,39.55,27.62,Asia,1,100.0
+كولومبيا,Costa Rica,كولومبيا|Costa Rica|6.43|-70.92,2024-07-13,2024-07-13,1,6.43,-70.92,America,1,100.0
+火鸡,-Kingdom,火鸡|-Kingdom|38.85|34.65,2024-07-13,2024-07-13,1,38.85,34.65,Asia,1,100.0

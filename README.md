@@ -1,10 +1,12 @@
 # SkySense Climate Intelligence
 
+[![CI](https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/actions/workflows/ci.yml)
+
 SkySense is an evidence-first global weather forecasting and climate-intelligence research platform. It turns the daily-updated [Global Weather Repository](https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository) into a reproducible chain of validated data, leakage-safe features, classical and deep-learning forecasts, anomaly detection, explainability, a dashboard, an API, notebooks, and research deliverables.
 
 ## Snapshot and headline results
 
-The verified local snapshot contains 170,928 source rows and 41 columns, covering 490 coordinate-level locations and 211 country/territory labels from 16 May 2024 through 13 October 2026. Cleaning retains 170,511 latest-per-location-date observations, consolidates 417 repeated intraday snapshots, and converts 19 physical-range violations to missing values. The raw CSV is excluded from Git; its SHA-256 is `be39946635a451996421eaaacfba0d0b5727c6a599f3a57566f79ec2ac8ecb56`.
+The verified local snapshot is Kaggle dataset version **1106** (last updated 13 October 2026). It contains 170,928 source rows and 41 columns, covering 490 coordinate-level locations and 211 country/territory labels from 16 May 2024 through 13 October 2026. Cleaning retains 170,511 latest-per-location-date observations, consolidates 417 repeated intraday snapshots, converts 19 physical-range violations to missing values, and maps all retained rows to a continent after reviewed country-label normalization. The raw CSV is excluded from Git; its SHA-256 is `be39946635a451996421eaaacfba0d0b5727c6a599f3a57566f79ec2ac8ecb56`.
 
 On the held-out temporal test period, the strongest temperature models achieve:
 
@@ -14,7 +16,7 @@ On the held-out temporal test period, the strongest temperature models achieve:
 | 3 days | Validation-weighted ensemble | 1.758 | 2.758 | 0.847 |
 | 7 days | Validation-weighted ensemble | 1.822 | 2.798 | 0.843 |
 
-The one-day temperature ensemble records 2.656 °C RMSE versus 3.325 °C for persistence, with 90.1% empirical coverage for its nominal 90% conformal interval. Precipitation is substantially harder: the best one-day ensemble has 1.073 mm RMSE and 0.535 rain-occurrence F1. A compact LSTM benchmark reaches 2.490 °C RMSE on a separate 60-location sequence population; it is reported separately and is not claimed to outperform the global tabular test.
+The one-day temperature ensemble records 2.656 °C RMSE versus 3.325 °C for persistence—a 20.1% reduction—with 90.1% empirical coverage for its nominal 90% conformal interval. HistGradientBoosting is slightly better at one day (2.636 °C; 0.76% lower RMSE), while ensemble gains over the best individual model at three and seven days are only 0.10% and 0.17%. Precipitation is substantially harder: the one-day ensemble has 1.073 mm RMSE and 0.535 rain-occurrence F1. A compact LSTM reaches 2.490 °C RMSE versus 2.789 °C for matched persistence (10.7% lower) on a separate 60-location sequence population; it is not compared directly with the global tabular test.
 
 ## Reproduce the research
 
@@ -30,10 +32,11 @@ python scripts\download_dataset.py
 python -m skysense.pipeline --config configs\fast.json
 python scripts\run_deep_learning.py --config configs\fast.json
 python scripts\run_explainability.py
+python scripts\refresh_audit_artifacts.py
 python scripts\generate_notebooks.py
 python scripts\generate_report.py
 python scripts\generate_documentation.py
-pytest --cov=skysense --cov-report=term-missing
+python -m pytest --cov=skysense --cov-report=term-missing
 ```
 
 `configs/fast.json` reproduces the assessed run on ordinary hardware. `configs/research.json` increases model/search budgets. All random components use seed 42, training-only preprocessing, calendar-aligned lag construction, and date-based validation/test boundaries.
@@ -45,7 +48,7 @@ streamlit run dashboard\app.py
 uvicorn api.main:app --reload
 ```
 
-The dashboard reads generated artifacts only; it does not retrain models. The API exposes `/health`, `/metadata`, `/locations`, and `/forecast`. Forecast responses are explicitly labeled retrospective held-out predictions, not live operational forecasts.
+The dashboard reads generated artifacts only; it does not retrain models. A full local run uses ignored Parquet files; a clean clone automatically uses the tracked reviewer samples and predictions, with clear provenance labels. The API exposes `/health`, `/metadata`, `/locations`, and `/forecast`. Forecast responses are explicitly labeled retrospective held-out predictions, not live operational forecasts.
 
 ## Repository map
 
@@ -77,15 +80,15 @@ tests/             data, leakage, model, interval, API, and artifact checks
 
 ## Deliverables
 
-- `reports/SkySense_Climate_Intelligence_Report.pdf` — final six-page research report
-- `presentation/SkySense_Research_Presentation_v3.pptx` — editable 20-slide presentation with notes and native charts
+- `reports/SkySense_Climate_Intelligence_Report.pdf` — final 14-page audited research report
+- `presentation/SkySense_Research_Presentation.pptx` — editable 20-slide presentation with notes and native charts
 - `docs/ASSESSMENT_CHECKLIST.md` — traceability from requested components to evidence
 - `docs/MODEL_CARD.md` and `docs/KNOWN_LIMITATIONS.md` — intended use, risks, and boundaries
 - `reports/metrics/model_metrics.csv` and `data/processed/test_predictions.parquet` — auditable measured outputs
 
 ## Limitations and responsible use
 
-This is research software built from heterogeneous API snapshots, not a calibrated meteorological observing network. Geographic coverage is uneven; 893 retained rows have unmapped continent labels; extreme rainfall is sparse; and apparent climate or air-quality relationships may reflect location, season, measurement, or sampling effects. The system must not be used for life-safety warnings, emergency management, agriculture, insurance, or other consequential decisions without authoritative data, operational validation, monitoring, and domain review.
+This is research software built from heterogeneous API snapshots, not a calibrated meteorological observing network. Geographic coverage is uneven; 17 one-row translated country/city pairings remain source-quality review flags even though continent mapping is complete; extreme rainfall is sparse; and apparent climate or air-quality relationships may reflect location, season, measurement, or sampling effects. The system must not be used for life-safety warnings, emergency management, agriculture, insurance, or other consequential decisions without authoritative data, operational validation, monitoring, and domain review.
 
 The project was prepared as an independent assessment connected to [PM Accelerator](https://www.pmaccelerator.io/). No sponsorship, ownership, or endorsement is implied.
 

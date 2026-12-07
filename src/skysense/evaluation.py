@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 
@@ -33,3 +34,21 @@ def interval_metrics(y_true, lower, upper) -> dict[str, float]:
         "interval_coverage": float(np.mean((y_true[valid] >= lower[valid]) & (y_true[valid] <= upper[valid]))),
         "interval_width": float(np.mean(upper[valid] - lower[valid])),
     }
+
+
+def selection_audit_tables(metrics: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Separate validation-selected performance from exploratory test minima."""
+    comparable = metrics[metrics["partition"].isin(["validation", "test"])].copy()
+    validation = comparable[comparable.partition.eq("validation")]
+    selected_names = (validation.sort_values("rmse")
+                      .groupby(["target", "horizon_days"], as_index=False).first()
+                      [["target", "horizon_days", "model", "rmse"]]
+                      .rename(columns={"rmse": "validation_rmse"}))
+    selected_test = selected_names.merge(
+        comparable[comparable.partition.eq("test")], on=["target", "horizon_days", "model"], how="left"
+    )
+    selected_test.insert(3, "selection_basis", "lowest validation RMSE")
+    exploratory = (comparable[comparable.partition.eq("test")].sort_values("rmse")
+                   .groupby(["target", "horizon_days"], as_index=False).first())
+    exploratory.insert(3, "selection_basis", "exploratory lowest test RMSE; not used for selection")
+    return selected_test, exploratory
