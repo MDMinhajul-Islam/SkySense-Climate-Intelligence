@@ -1,0 +1,103 @@
+1
+00:00:00,000 --> 00:00:04,000
+SkySense Climate Intelligence was developed by Md. Minhajul Islam.
+
+2
+00:00:04,000 --> 00:00:08,000
+It is a reproducible global weather forecasting study for the PM Accelerator assessment.
+
+3
+00:00:08,000 --> 00:00:12,000
+The verified snapshot contains 170,928 observations and 41 features.
+
+4
+00:00:12,000 --> 00:00:16,000
+It covers 490 coordinate locations and 211 country or territory labels.
+
+5
+00:00:16,000 --> 00:00:20,000
+Records are ordered by last-updated time.
+
+6
+00:00:20,000 --> 00:00:25,000
+Cleaning handles repeated snapshots and range violations; chronological windows prevent leakage.
+
+7
+00:00:25,000 --> 00:00:30,000
+Exploration separates temperature and precipitation distributions.
+
+8
+00:00:30,000 --> 00:00:35,000
+Historical trends include reporting coverage, and correlations are not treated as causal.
+
+9
+00:00:35,000 --> 00:00:40,000
+Anomaly flags support review; maps show sampled locations without spatial interpolation.
+
+10
+00:00:40,000 --> 00:00:45,000
+Forecast benchmarks compare persistence, rolling, and statistical baselines.
+
+11
+00:00:45,000 --> 00:00:50,000
+Models include Ridge, Random Forest, Histogram Gradient Boosting, and a validation-weighted ensemble.
+
+12
+00:00:50,000 --> 00:00:55,000
+Temperature and precipitation remain on separate, correctly labeled axes.
+
+13
+00:00:55,000 --> 00:01:01,000
+Ensemble temperature RMSE is 2.656, 2.758, and 2.798 degrees at one, three, and seven days.
+
+14
+00:01:01,000 --> 00:01:05,000
+Validation—not the test set—determines ensemble weights.
+
+15
+00:01:05,000 --> 00:01:10,000
+The one-day ensemble reduces RMSE 20.1 percent against persistence.
+
+16
+00:01:10,000 --> 00:01:14,000
+Histogram Gradient Boosting is slightly better at one day.
+
+17
+00:01:14,000 --> 00:01:20,000
+On a separate 3,596-sequence population, the LSTM improves 10.7 percent over matched persistence.
+
+18
+00:01:20,000 --> 00:01:25,000
+Advanced analysis covers seasonal structure and environmental associations.
+
+19
+00:01:25,000 --> 00:01:30,000
+It also examines PM2.5 geography, SHAP, permutation importance, and spatial patterns.
+
+20
+00:01:30,000 --> 00:01:35,000
+Split-conformal intervals describe uncertainty; feature importance does not prove causality.
+
+21
+00:01:35,000 --> 00:01:40,000
+Twenty-nine months cannot support long-term climate attribution or operational warnings.
+
+22
+00:01:40,000 --> 00:01:44,000
+The public repository contains the tested Python pipeline and evaluation modules.
+
+23
+00:01:44,000 --> 00:01:48,000
+It includes fourteen executed notebooks, a fourteen-page report, and a twenty-slide presentation.
+
+24
+00:01:48,000 --> 00:01:52,000
+Reviewer artifacts and a successful cross-platform GitHub Actions run complete the evidence.
+
+25
+00:01:52,000 --> 00:01:55,000
+SkySense Climate Intelligence · Md. Minhajul Islam
+
+26
+00:01:55,000 --> 00:01:58,000
+Reproducible evidence for the PM Accelerator Data Science Assessment.

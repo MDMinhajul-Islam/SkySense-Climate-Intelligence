@@ -1,0 +1,14 @@
+# SkySense video storyboard
+
+| Time | Visual evidence | Narration focus |
+|---|---|---|
+| 0:00–0:08 | Branded title card with developer and assessment | Project objective and authorship |
+| 0:08–0:25 | Actual Dataset & quality dashboard workflow | 170,928 rows, 41 fields, 490 locations, 211 labels, cleaning and leakage prevention |
+| 0:25–0:40 | Actual Global weather explorer and Anomaly investigation workflows | Distributions, trends, anomalies and geographic sampling |
+| 0:40–1:05 | Actual Model benchmarking workflow; temperature then precipitation | Baselines, statistical/ML models, ensemble and unit-separated metrics |
+| 1:05–1:20 | Actual Forecasting laboratory and Explainable AI workflows | Retrospective intervals, matched LSTM comparison and population boundary |
+| 1:20–1:40 | Actual Climate, Environmental and Explainable AI workflows | Seasonality, air quality, SHAP, permutation importance and attribution caveat |
+| 1:40–1:52 | Actual public GitHub source, notebooks, successful Actions run, and dashboard downloads | Reproducibility and assessed deliverables |
+| 1:52–1:58 | Closing title card | Developer, repository and PM Accelerator attribution |
+
+All dashboard frames are captured from the local Streamlit application at 1920×1080. The public deployment is not shown because Streamlit OAuth authorization was not granted; no live URL is fabricated.

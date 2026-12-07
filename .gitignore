@@ -18,6 +18,7 @@ models/*.joblib
 models/*.pt
 experiments/runs/
 reports/tmp/
+demo/build/
 archive (3).zip
 presentation/SkySense_Research_Presentation_v2.pptx
 presentation/node_modules/

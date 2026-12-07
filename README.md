@@ -85,6 +85,9 @@ tests/             data, leakage, model, interval, API, and artifact checks
 - `docs/ASSESSMENT_CHECKLIST.md` — traceability from requested components to evidence
 - `docs/MODEL_CARD.md` and `docs/KNOWN_LIMITATIONS.md` — intended use, risks, and boundaries
 - `reports/metrics/model_metrics.csv` and `data/processed/test_predictions.parquet` — auditable measured outputs
+- `demo/SkySense_Climate_Intelligence_Final_Demo.mp4` — verified 118-second narrated assessment demonstration with synthetic voice and English subtitles
+- `demo/SkySense_Climate_Intelligence_No_Voice.mp4` — synchronized voice-over-free assessment demonstration
+- `demo/VIDEO_VERIFICATION.md` — encoding, timing, evidence, and scientific-accuracy checks for both videos
 
 ## Limitations and responsible use
 
