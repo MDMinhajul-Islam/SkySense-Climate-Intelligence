@@ -24,7 +24,9 @@ On the held-out temporal test period, the strongest temperature models achieve:
 | 3 days | Validation-weighted ensemble | 1.758 | 2.758 | 0.847 |
 | 7 days | Validation-weighted ensemble | 1.822 | 2.798 | 0.843 |
 
-The one-day temperature ensemble records 2.656 °C RMSE versus 3.325 °C for persistence—a 20.1% reduction—with 90.1% empirical coverage for its nominal 90% conformal interval. HistGradientBoosting is slightly better at one day (2.636 °C; 0.76% lower RMSE), while ensemble gains over the best individual model at three and seven days are only 0.10% and 0.17%. Precipitation is substantially harder: the one-day ensemble has 1.073 mm RMSE and 0.535 rain-occurrence F1. A compact LSTM reaches 2.490 °C RMSE versus 2.789 °C for matched persistence (10.7% lower) on a separate 60-location sequence population; it is not compared directly with the global tabular test.
+On 11,167 shared one-day temperature test rows, the ensemble achieved 2.651 °C RMSE, a 20.3% reduction from persistence at 3.325 °C. HistGradientBoosting was slightly better at 2.635 °C on those same rows. On the published full ensemble population, the nominal 90% conformal interval covered 90.1% of observations. The one-day precipitation ensemble had 1.073 mm RMSE and 0.535 rain-occurrence F1. The supplementary LSTM reached 2.490 °C RMSE versus 2.789 °C for matched persistence on a separate 60-location sequence population.
+
+These are retrospective target-date scores. At seven days, the small temperature difference depends on origin and row eligibility. The video shows the published scores, which can use different row counts by model. Use MAE and RMSE for headline comparisons because the published pooled MASE scale can cross locations. [Evaluation boundary and sensitivity results](docs/FINAL_SCIENTIFIC_AUDIT.md#final-assessment-scope-review)
 
 ## Reproduce the research
 

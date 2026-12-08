@@ -33,6 +33,8 @@ At 390 px with browser dark appearance, the earlier sidebar rendered text as `rg
 
 An unauthenticated Edge session opened all nine sections. The layout and sidebar were checked at 320, 390, 430, 768, and 1440 px in both browser appearances. Navigation text was `rgb(24, 40, 51)` on `rgb(238, 242, 245)` throughout, and the page showed no horizontal document overflow in those checks. The session also changed the weather variable, opened held-out predictions and the air quality analysis, selected SHAP, and completed downloads of the report, presentation and metrics CSV.
 
+The final 390 px checks in Edge and Playwright WebKit used an iPhone 13 emulated viewport in both browser appearances. Both verified sidebar expand and collapse, the forecast section and held-out chart, and caption text `rgb(74, 90, 100)` against the light sidebar. Physical iPhone hardware was unavailable.
+
 ## Initial deployment verification
 
 The following observations describe the initial release before the assessment navigation was grouped. The unauthenticated session opened the overview directly.

@@ -29,7 +29,21 @@ def markdown_table(frame: pd.DataFrame, decimals: int = 3) -> str:
 
 def load_data():
     read_json = lambda name: json.loads((REPORTS / name).read_text(encoding="utf-8"))
+    predictions = pd.read_csv(REPORTS / "metrics/test_predictions.csv")
+    columns = ["persistence", "hist_gradient_boosting", "validation_weighted_ensemble"]
+    paired = predictions.loc[
+        predictions.target.eq("temperature_celsius") & predictions.horizon_days.eq(1)
+    ].dropna(subset=["target_value", *columns])
+    rmse = paired[columns].sub(paired.target_value, axis=0).pow(2).mean().pow(0.5)
+    one_day_paired = (
+        f"On {len(paired):,} shared one-day temperature test rows, RMSE was "
+        f"{rmse.persistence:.3f} °C for persistence, "
+        f"{rmse.validation_weighted_ensemble:.3f} °C for the ensemble, and "
+        f"{rmse.hist_gradient_boosting:.3f} °C for HistGradientBoosting. "
+        f"The ensemble reduced RMSE by {100 * (1 - rmse.validation_weighted_ensemble / rmse.persistence):.1f}% versus persistence."
+    )
     return {
+        "one_day_paired": one_day_paired,
         "profile": read_json("tables/dataset_profile.json"),
         "cleaning": read_json("tables/cleaning_report.json"),
         "metrics": pd.read_csv(REPORTS / "metrics/model_metrics.csv"),
@@ -60,7 +74,7 @@ def build_markdown(d):
 
 ## Executive summary
 
-This study analyzes {p['observations']:,} weather API records across {p['unique_locations']:,} coordinate-level locations. It produces {c['after_rows']:,} latest-per-location daily snapshots and evaluates temperature and precipitation snapshot forecasts at 1, 3, and 7 calendar-day horizons. The one-day validation-weighted temperature ensemble reduces RMSE by {comparison[(comparison.target=='temperature_celsius') & (comparison.horizon_days==1)].ensemble_rmse_improvement_vs_persistence_percent.iloc[0]:.1f}% against persistence on the same {int(comparison[(comparison.target=='temperature_celsius') & (comparison.horizon_days==1)].n.iloc[0]):,} test rows. HistGradientBoosting remains slightly stronger at one day: 2.636 °C RMSE versus 2.656 °C for the ensemble.
+This study analyzes {p['observations']:,} weather API records across {p['unique_locations']:,} coordinate-level locations. It produces {c['after_rows']:,} latest-per-location daily snapshots and evaluates temperature and precipitation snapshot forecasts at 1, 3, and 7 calendar-day horizons. {d['one_day_paired']}
 
 ## Research objectives
 
@@ -111,7 +125,7 @@ Temperature errors use degrees Celsius and precipitation errors use millimeters 
 
 {markdown_table(comparison)}
 
-Positive improvement means lower ensemble RMSE. The one-day temperature ensemble improves on persistence by 20.1% but trails HistGradientBoosting by 0.76%. At three and seven days, it improves on the strongest individual by only 0.10% and 0.17%. The precipitation ensemble also trails the strongest individual slightly at seven days.
+Positive improvement means lower ensemble RMSE. The table preserves the published retrospective scores. Persistence is scored on rows with a valid lag, while the ensemble can score additional rows. Use the matched-row comparison in the executive summary for the one-day baseline comparison. At three and seven days, the full-period temperature ensemble improves on the strongest individual by 0.10% and 0.17%. The precipitation ensemble trails the strongest individual slightly at seven days.
 
 ## Statistical and deep learning results
 
@@ -134,6 +148,8 @@ The 29-month window supports seasonal pattern analysis and available-period weat
 The strongest absolute pooled Spearman association is {top_env.spearman_pooled:.3f} between `{top_env.weather_variable}` and `{top_env.pollutant}` (n={int(top_env.n):,}). The corresponding within-location demeaned Pearson analysis reduces stable geographic confounding. Neither analysis supports causal claims. Maps show sampled coordinates without spatial interpolation.
 
 ## Discussion, limitations, and conclusion
+
+Target-date partitions can include early test origins during validation. See [the scientific audit](../docs/FINAL_SCIENTIFIC_AUDIT.md#final-assessment-scope-review) for the origin-date sensitivity check and the pooled MASE scale limitation.
 
 The verified results show useful short-horizon temperature skill and modest precipitation R². Sampling heterogeneity, API snapshot semantics, sparse extremes, source air-quality units, and a short time span constrain interpretation. The system supports retrospective research and reviewer exploration, not emergency warning or consequential operational decisions. The final audit confirms leakage-safe partitioning, unit-correct figures, validation-only ensemble weighting, matched-population LSTM comparison, and reproducible artifacts.
 
@@ -197,8 +213,7 @@ def build_pdf(d, markdown_text):
               Paragraph(f"Verified source snapshot · Kaggle version {p.get('kaggle_version')} · SHA-256 {p['sha256'][:16]}…", styles["Smallx"])]
     page(); h("Executive summary")
     body(f"This study analyzes {p['observations']:,} weather API records across {p['unique_locations']:,} coordinate-level locations and evaluates temperature and precipitation snapshot forecasts at 1, 3, and 7 calendar-day horizons.")
-    one = ensemble[(ensemble.target.eq("temperature_celsius")) & ensemble.horizon_days.eq(1)].iloc[0]
-    body(f"The one-day validation-weighted temperature ensemble records {one.rmse:.3f} °C RMSE and reduces error by {one.ensemble_rmse_improvement_vs_persistence_percent:.1f}% against persistence on the same {int(one.n):,} rows. HistGradientBoosting remains slightly stronger at {one.best_individual_rmse:.3f} °C RMSE.", "Callout")
+    body(d["one_day_paired"], "Callout")
     h2("Research objectives"); body("The project tests leakage-safe forecasting, examines anomalies and seasonal patterns, analyzes environmental associations, maps sampled locations, and compares complementary explainability methods.")
     h2("PM Accelerator mission"); body("The official Product Manager Accelerator site describes a mission to break down financial barriers and improve educational fairness. This independent assessment does not imply sponsorship, ownership, or endorsement.")
     fig("global_temperature_timeseries.png", max_h=3.0*inch)
@@ -236,7 +251,7 @@ def build_pdf(d, markdown_text):
     cmp = ensemble[["target","horizon_days","n","rmse","persistence_rmse","ensemble_rmse_improvement_vs_persistence_percent","best_individual","best_individual_rmse","ensemble_rmse_improvement_vs_best_individual_percent"]].copy()
     cmp.columns = ["Target","h","n","Ens. RMSE","Persist. RMSE","vs persist. %","Best individual","Indiv. RMSE","vs indiv. %"]
     table(cmp, [78, 24, 48, 48, 52, 50, 92, 48, 46], 5.8)
-    body("Positive percentages indicate lower ensemble RMSE. The one-day temperature ensemble improves on persistence by 20.1% but trails HistGradientBoosting by 0.76%. At three and seven days, its advantage over the strongest individual is only 0.10% and 0.17%.")
+    body("Positive percentages indicate lower ensemble RMSE. The table preserves published scores. Persistence is scored on rows with a valid lag. The executive summary reports the matched-row one-day comparison.")
     fig("heldout_temperature_forecast.png", max_h=3.0*inch)
     page(); h("Statistical models and compact LSTM")
     body("ETS and ARIMA use a representative single location and remain outside the global rankings. The compact LSTM uses 14-day sequences within one location, five inputs, train-only normalization, temporal validation, 5,537 parameters and four CPU epochs.")
@@ -264,6 +279,7 @@ def build_pdf(d, markdown_text):
         "The 29-month period supports seasonal and available-period weather analysis, not climate-change attribution.",
         "Extreme rainfall remains sparse. Precipitation is the source snapshot field rather than a verified daily total.",
         "Air-quality values and calibration follow the source repository. Associations remain observational.",
+        "Target-date partitions can include early test origins during validation. See docs/FINAL_SCIENTIFIC_AUDIT.md for the origin-date sensitivity check and the pooled MASE scale limitation.",
         "The models support retrospective assessment. They do not replace operational meteorological services or life-safety systems.",
     ]: body("• " + text)
     h2("Conclusion")

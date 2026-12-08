@@ -9,7 +9,7 @@
 
 ## Executive summary
 
-This study analyzes 170,928 weather API records across 490 coordinate-level locations. It produces 170,511 latest-per-location daily snapshots and evaluates temperature and precipitation snapshot forecasts at 1, 3, and 7 calendar-day horizons. The one-day validation-weighted temperature ensemble reduces RMSE by 20.1% against persistence on the same 11,335 test rows. HistGradientBoosting remains slightly stronger at one day: 2.636 °C RMSE versus 2.656 °C for the ensemble.
+This study analyzes 170,928 weather API records across 490 coordinate-level locations. It produces 170,511 latest-per-location daily snapshots and evaluates temperature and precipitation snapshot forecasts at 1, 3, and 7 calendar-day horizons. On 11,167 shared one-day temperature test rows, RMSE was 3.325 °C for persistence, 2.651 °C for the ensemble, and 2.635 °C for HistGradientBoosting. The ensemble reduced RMSE by 20.3% versus persistence.
 
 ## Research objectives
 
@@ -75,7 +75,7 @@ Temperature errors use degrees Celsius and precipitation errors use millimeters 
 | precip_mm | 3 | 11360 | 1.074 | 1.477 | 27.334 | hist_gradient_boosting | 1.074 | 0.045 |
 | precip_mm | 7 | 11360 | 1.085 | 1.542 | 29.639 | hist_gradient_boosting | 1.084 | -0.067 |
 
-Positive improvement means lower ensemble RMSE. The one-day temperature ensemble improves on persistence by 20.1% but trails HistGradientBoosting by 0.76%. At three and seven days, it improves on the strongest individual by only 0.10% and 0.17%. The precipitation ensemble also trails the strongest individual slightly at seven days.
+Positive improvement means lower ensemble RMSE. The table preserves the published retrospective scores. Persistence is scored on rows with a valid lag, while the ensemble can score additional rows. Use the matched-row comparison in the executive summary for the one-day baseline comparison. At three and seven days, the full-period temperature ensemble improves on the strongest individual by 0.10% and 0.17%. The precipitation ensemble trails the strongest individual slightly at seven days.
 
 ## Statistical and deep learning results
 
@@ -98,6 +98,8 @@ The 29-month window supports seasonal pattern analysis and available-period weat
 The strongest absolute pooled Spearman association is -0.411 between `humidity` and `air_quality_Ozone` (n=170,511). The corresponding within-location demeaned Pearson analysis reduces stable geographic confounding. Neither analysis supports causal claims. Maps show sampled coordinates without spatial interpolation.
 
 ## Discussion, limitations, and conclusion
+
+Target-date partitions can include early test origins during validation. See [the scientific audit](../docs/FINAL_SCIENTIFIC_AUDIT.md#final-assessment-scope-review) for the origin-date sensitivity check and the pooled MASE scale limitation.
 
 The verified results show useful short-horizon temperature skill and modest precipitation R². Sampling heterogeneity, API snapshot semantics, sparse extremes, source air-quality units, and a short time span constrain interpretation. The system supports retrospective research and reviewer exploration, not emergency warning or consequential operational decisions. The final audit confirms leakage-safe partitioning, unit-correct figures, validation-only ensemble weighting, matched-population LSTM comparison, and reproducible artifacts.
 
