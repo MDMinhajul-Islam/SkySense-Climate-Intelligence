@@ -1,5 +1,6 @@
 param(
-    [string]$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot ".."))
+    [string]$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")),
+    [int[]]$SegmentNumber
 )
 
 $ErrorActionPreference = "Stop"
@@ -11,6 +12,7 @@ New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
 $segments = Get-Content -Raw -Encoding UTF8 $segmentsPath | ConvertFrom-Json
 
 for ($index = 0; $index -lt $segments.Count; $index++) {
+    if ($SegmentNumber -and ($index + 1) -notin $SegmentNumber) { continue }
     $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
     # A moderately brisk, neutral synthetic delivery minimizes post-processing
     # while staying clear inside the assessment's 118-second timing grid.

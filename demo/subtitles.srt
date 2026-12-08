@@ -48,19 +48,19 @@ Temperature and precipitation remain on separate, correctly labeled axes.
 
 13
 00:00:55,000 --> 00:01:01,000
-Ensemble temperature RMSE is 2.656, 2.758, and 2.798 degrees at one, three, and seven days.
+Earlier per-model ensemble RMSE: 2.656, 2.758, and 2.798 °C at one, three, and seven days.
 
 14
 00:01:01,000 --> 00:01:05,000
-Validation—not the test set—determines ensemble weights.
+Each model uses its available predictions. Validation determines ensemble weights.
 
 15
 00:01:05,000 --> 00:01:10,000
-The one-day ensemble reduces RMSE 20.1 percent against persistence.
+Matched one-day temperature test: 11,167 shared rows.
 
 16
 00:01:10,000 --> 00:01:14,000
-Histogram Gradient Boosting is slightly better at one day.
+The ensemble cuts persistence RMSE by 20.3%. HistGradientBoosting leads.
 
 17
 00:01:14,000 --> 00:01:20,000

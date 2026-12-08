@@ -14,7 +14,7 @@ Verified from generated artifacts on 8 December 2026.
 - Subtitles: 26 synchronized entries from 00:00:00.000 through 00:01:58.000.
 - Narration: Windows synthetic text-to-speech; no developer voice imitation.
 - Audio quality: narration is loudness-normalized to a -16 LUFS target with a -1.5 dB true-peak ceiling.
-- One-day ensemble RMSE 2.656 °C and 20.1% reduction versus persistence were checked against `ensemble_comparison.csv`.
+- The earlier per-model one-day ensemble RMSE of 2.656 °C uses 11,335 rows. The matched section uses 11,167 shared rows with 3.325 °C persistence, 2.651 °C ensemble and 2.635 °C HistGradientBoosting RMSE. The 20.3% reduction was recalculated from the saved test predictions.
 - LSTM RMSE 2.490 °C, matched-persistence RMSE 2.789 °C, and 10.7% reduction were checked against `deep_learning_metrics.json`.
 - The LSTM narration explicitly states that it uses a separate 3,596-sequence population.
 - No operational or long-term climate-change claim is made.
@@ -25,8 +25,8 @@ The recording uses the public Streamlit Community Cloud dashboard at `https://sk
 
 ## Encoder details
 
-Voiced video stream: `Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 227 kb/s, 30 fps, 30 tbr, 15360 tbn (default)`
+Voiced video stream: `Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 228 kb/s, 30 fps, 30 tbr, 15360 tbn (default)`
 
-Voiced audio stream: `Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 175 kb/s (default)`
+Voiced audio stream: `Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 174 kb/s (default)`
 
-No-voice video stream: `Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 227 kb/s, 30 fps, 30 tbr, 15360 tbn (default)`
+No-voice video stream: `Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt470bg/unknown/unknown, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 228 kb/s, 30 fps, 30 tbr, 15360 tbn (default)`

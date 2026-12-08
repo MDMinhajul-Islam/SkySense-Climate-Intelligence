@@ -11,6 +11,7 @@ const frameDir = path.join(here, "build", "frames");
 const buildRoot = path.join(root, "demo", "build");
 if (!frameDir.startsWith(buildRoot)) throw new Error("Unsafe frame output path");
 const refreshSourceOnly = process.argv.includes("--refresh-source");
+const refreshMatchedOnly = process.argv.includes("--refresh-matched");
 fs.mkdirSync(frameDir, { recursive: true });
 
 const baseUrl = process.env.SKYSENSE_DASHBOARD_URL || "http://127.0.0.1:8765";
@@ -80,6 +81,31 @@ async function captureSource() {
   }
 }
 
+async function captureMatchedComparison() {
+  await page.setContent(`<!doctype html><meta charset="utf-8"><style>
+    body{margin:100px 140px;background:#fbfcfc;color:#182833;font:32px Arial}
+    h1{font-size:54px}table{border-collapse:collapse;width:1250px}
+    th,td{padding:18px;text-align:left;border-bottom:1px solid #cad5dc}
+    th{background:#eef2f5}small{font-size:25px;color:#435563}
+    </style><h1>Matched one-day temperature test</h1>
+    <p>11,167 shared test rows</p>
+    <table><tr><th>Model</th><th>RMSE (°C)</th></tr>
+    <tr><td>Persistence</td><td>3.325</td></tr>
+    <tr><td>Validation-weighted ensemble</td><td>2.651</td></tr>
+    <tr><td>HistGradientBoosting</td><td>2.635</td></tr></table>
+    <p><strong>20.3% lower ensemble RMSE than persistence</strong></p>
+    <small>Earlier per-model ensemble score: 2.656 °C on 11,335 rows.</small>`);
+  await capture(9);
+}
+
+if (refreshMatchedOnly) {
+  if (!fs.existsSync(path.join(frameDir, "frame_00235.jpg"))) throw new Error("Existing 118-second capture required");
+  frame = 130;
+  await captureMatchedComparison();
+  await browser.close();
+  if (frame !== 148) throw new Error("Matched comparison must end at 74 seconds");
+  process.exit(0);
+}
 if (refreshSourceOnly) {
   if (!fs.existsSync(path.join(frameDir, "frame_00235.jpg"))) throw new Error("Existing 118-second capture required");
   frame = 200;
@@ -111,10 +137,9 @@ try {
 await page.evaluate(() => window.scrollTo(0, 0));
 await capture(11, slowScroll);
 
-await dashboardPage("Forecasting and ensemble results", "Held-out predictions");
-await capture(10, slowScroll);
+await captureMatchedComparison();
 await dashboardPage("Feature importance");
-await capture(5, slowScroll);
+await capture(6, slowScroll);
 
 await dashboardPage("Climate and environmental analysis", "Seasonal patterns");
 await capture(7, slowScroll);

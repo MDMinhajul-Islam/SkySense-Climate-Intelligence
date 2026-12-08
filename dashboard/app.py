@@ -77,11 +77,13 @@ if page == "Project overview":
     cols[2].metric("Source fields", f"{data['profile']['features']}")
     cols[3].metric("Verified Kaggle version", f"{data['profile'].get('kaggle_version', 'checksum pinned')}")
     st.info("Records represent the latest API snapshot per location and calendar date. The 29-month record supports seasonal and available-period analysis. Long-term climate attribution requires a longer record.")
-    st.subheader("Headline evidence")
+    st.subheader("One-day temperature comparison")
+    st.write("On 11,167 shared test rows, RMSE was 3.325 °C for persistence, 2.651 °C for the ensemble and 2.635 °C for HistGradientBoosting. The ensemble reduced RMSE by 20.3% versus persistence.")
+    st.subheader("Earlier per-model benchmark")
     temp = metrics[(metrics.partition.eq("test")) & metrics.target.eq("temperature_celsius")]
     best = temp.loc[temp.groupby("horizon_days").rmse.idxmin(), ["horizon_days", "model", "n", "mae", "rmse", "r2"]]
     st.dataframe(best.rename(columns={"horizon_days":"Horizon (days)","model":"Exploratory lowest test RMSE","n":"Test n","mae":"MAE (°C)","rmse":"RMSE (°C)","r2":"R²"}), hide_index=True, width="stretch")
-    st.caption("The table is an exploratory test-set summary. Prospective model selection and ensemble weights use validation data only.")
+    st.caption("The exploratory table reports errors on each model’s available predictions. Its one-day temperature ensemble score was 2.656 °C over 11,335 rows. Model selection and ensemble weights used validation data.")
 
 if page == "Exploratory data analysis":
     daily = weather.groupby("date", as_index=False).agg(temperature_celsius=("temperature_celsius","mean"), locations=("location_id","nunique"))
@@ -173,7 +175,7 @@ elif page == "Model comparison":
     test = metrics[metrics.partition.eq("test") & metrics.target.eq(target)]
     unit = {"rmse":"°C" if target.startswith("temperature") else "mm", "mae":"°C" if target.startswith("temperature") else "mm", "mase":"dimensionless", "r2":"dimensionless"}[metric]
     finish_figure(px.line(test, x="horizon_days", y=metric, color="model", markers=True, title=f"{target.replace('_',' ').title()} test {metric.upper()}", labels={"horizon_days":"Forecast horizon (days)",metric:f"{metric.upper()} ({unit})"}), f"Each horizon uses n={int(test.groupby('horizon_days').n.max().min()):,}–{int(test.groupby('horizon_days').n.max().max()):,} target-specific rows. Targets are never combined on a unit-bearing axis.")
-    st.caption("Lowest test results are exploratory summaries. Ensemble composition and weights were frozen from validation RMSE before test evaluation.")
+    st.caption("These earlier per-model scores use each model’s available predictions. The matched one-day temperature comparison in Project overview uses 11,167 shared test rows. Ensemble composition and weights were frozen using validation RMSE.")
     st.dataframe(test.sort_values(["horizon_days",metric]), hide_index=True, width="stretch")
     st.caption("Supplementary LSTM experiment: 2.490 °C RMSE against 2.789 °C for persistence on the same 3,596 sequences from 60 locations. The tabular benchmark uses a different test population.")
 

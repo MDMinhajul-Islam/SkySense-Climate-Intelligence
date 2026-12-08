@@ -6,7 +6,7 @@ import { Presentation, PresentationFile, FileBlob } from "@oai/artifact-tool";
 const workspaceDir = process.cwd();
 const SKILL_DIR = process.env.SKILL_DIR;
 const RUNTIME_PYTHON = process.env.RUNTIME_PYTHON;
-const FINAL_PPTX = path.join(workspaceDir, "presentation", "SkySense_Research_Presentation.pptx");
+const FINAL_PPTX = process.env.SKYSENSE_DECK_OUTPUT || path.join(workspaceDir, "presentation", "SkySense_Research_Presentation.pptx");
 const buildDir = path.join(workspaceDir, ".presentation-build");
 const previewDir = path.join(buildDir, "previews");
 await fs.mkdir(previewDir, { recursive: true });
@@ -166,7 +166,7 @@ function metric(target, horizon, model) { return data.test.find(r => r.target ==
 
 // 11 native model charts
 {
-  const s=addSlide("No model earns selection without beating or contextualizing persistence", "Test RMSE shown separately for temperature and precipitation because the units differ", "MODEL BENCHMARK");
+  const s=addSlide("Earlier per-model test RMSE by horizon", "Each score uses the model’s available predictions. Temperature and precipitation use separate units", "MODEL BENCHMARK");
   const models=["persistence","ridge","hist_gradient_boosting","random_forest","validation_weighted_ensemble"];
   const names=["Persistence","Ridge","Hist. boost","Random forest","Ensemble"];
   const cats=["1 day","3 days","7 days"];
@@ -180,16 +180,15 @@ function metric(target, horizon, model) { return data.test.find(r => r.target ==
 
 // 12 ensemble
 {
-  const t1=metric("temperature_celsius",1,"validation_weighted_ensemble"), p1=metric("temperature_celsius",1,"persistence");
-  const r1=metric("precip_mm",1,"validation_weighted_ensemble"), rp=metric("precip_mm",1,"persistence");
-  const s=addSlide("The one-day temperature ensemble cuts RMSE 20.1% versus persistence", "It records 2.656 °C RMSE but trails HistGradientBoosting by 0.76% on the same 11,335 rows", "ENSEMBLE AND UNCERTAINTY");
+  const t1=metric("temperature_celsius",1,"validation_weighted_ensemble");
+  const s=addSlide("One-day ensemble RMSE falls 20.3% against persistence", "Matched one-day temperature evaluation on 11,167 shared test rows", "ENSEMBLE AND UNCERTAINTY");
   box(s,{left:80,top:210,width:1120,height:48},C.navy);
-  [["Comparison","Ensemble","Reference","Relative change"],["Temperature h=1","2.656 °C","Persistence 3.325 °C","20.1% lower RMSE"],["Temperature h=1","2.656 °C","HistGradientBoosting 2.636 °C","0.76% higher RMSE"],["Precipitation h=1","1.073 mm","Persistence 1.496 mm","28.3% lower RMSE"]].forEach((row,i)=>{
+  [["Evaluation","Ensemble RMSE","Reference RMSE","Comparison"],["Temperature h=1, matched","2.651 °C","Persistence 3.325 °C","20.3% lower RMSE"],["Temperature h=1, matched","2.651 °C","HistGradientBoosting 2.635 °C","HistGradientBoosting leads"],["Precipitation h=1, per model","1.073 mm","Persistence 1.496 mm","Earlier per-model scores"]].forEach((row,i)=>{
     const y=210+i*68; if(i>0) box(s,{left:80,top:y,width:1120,height:1},C.line);
     row.forEach((v,j)=>text(s,v,{left:96+[0,285,515,830][j],top:y+8,width:[270,210,300,250][j],height:34},i===0?12:14,i===0?C.white:C.ink,i===0));
   });
-  text(s,`Nominal 90% interval coverage: ${fmt(100*t1.interval_coverage,1)}%. Ensemble composition and weights use validation RMSE only.`,{left:100,top:510,width:1080,height:48},17,C.muted,false,"center");
-  notes(s,["Positive ensemble gains versus persistence do not imply superiority to the best individual model. At three and seven days, the ensemble advantage over HistGradientBoosting is only 0.10% and 0.17%."],["reports/tables/ensemble_comparison.csv and model metadata JSON."]);
+  text(s,`Earlier one-day temperature ensemble: 2.656 °C on 11,335 rows with ${fmt(100*t1.interval_coverage,1)}% empirical coverage of its nominal 90% interval.`,{left:100,top:510,width:1080,height:48},15,C.muted,false,"center");
+  notes(s,["The matched comparison includes only rows with predictions from all three models. Ensemble composition and weights use validation RMSE. The earlier full-period ensemble has small advantages over HistGradientBoosting at three and seven days."],["docs/FINAL_SCIENTIFIC_AUDIT.md and reports/metrics/test_predictions.csv."]);
 }
 
 // 13 DL

@@ -7,7 +7,7 @@ Md. Minhajul Islam · PM Accelerator Data Science Technical Assessment, Weather 
 This study addresses both assessment tracks. It uses the [Global Weather Repository](https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository/code) to evaluate temperature and precipitation forecasts at 1, 3, and 7 days and analyze weather, air quality, anomalies, and regional patterns.
 
 - [Final research report](reports/SkySense_Climate_Intelligence_Report.pdf)
-- [Watch the 1:58 assessment demo](https://cdn.jsdelivr.net/gh/MDMinhajul-Islam/SkySense-Climate-Intelligence@b296927137a15334f6836902691e61d8f1da0b5c/demo/SkySense_Climate_Intelligence_Final_Demo.mp4) · [GitHub copy](demo/SkySense_Climate_Intelligence_Final_Demo.mp4) · [Silent edition](demo/SkySense_Climate_Intelligence_No_Voice.mp4) · [Narration script](demo/NARRATION_SCRIPT.md)
+- [Watch the 1:58 assessment demo](https://cdn.jsdelivr.net/gh/MDMinhajul-Islam/SkySense-Climate-Intelligence@assessment-final-v1/demo/SkySense_Climate_Intelligence_Final_Demo.mp4) · [GitHub copy](demo/SkySense_Climate_Intelligence_Final_Demo.mp4) · [Silent edition](demo/SkySense_Climate_Intelligence_No_Voice.mp4) · [Narration script](demo/NARRATION_SCRIPT.md)
 - [Assessment evidence by requirement](docs/ASSESSMENT_CHECKLIST.md) · [Executed notebooks](notebooks/) · [Python source](src/skysense/) · [Measured results and figures](reports/) · [Requirements](requirements.txt)
 
 The demo shows held-out results and walks through the Python source for cleaning, temporal features, and ensemble weighting. It uses disclosed synthetic English narration and burned-in English subtitles.
@@ -26,7 +26,7 @@ On the held-out temporal test period, the strongest temperature models achieve:
 
 On 11,167 shared one-day temperature test rows, the ensemble achieved 2.651 °C RMSE, a 20.3% reduction from persistence at 3.325 °C. HistGradientBoosting was slightly better at 2.635 °C on those same rows. On the published full ensemble population, the nominal 90% conformal interval covered 90.1% of observations. The one-day precipitation ensemble had 1.073 mm RMSE and 0.535 rain-occurrence F1. The supplementary LSTM reached 2.490 °C RMSE versus 2.789 °C for matched persistence on a separate 60-location sequence population.
 
-These are retrospective target-date scores. At seven days, the small temperature difference depends on origin and row eligibility. The video shows the published scores, which can use different row counts by model. Use MAE and RMSE for headline comparisons because the published pooled MASE scale can cross locations. [Evaluation boundary and sensitivity results](docs/FINAL_SCIENTIFIC_AUDIT.md#final-assessment-scope-review)
+These are retrospective target-date scores. The earlier per-model benchmark reports 2.656 °C for the one-day ensemble on 11,335 rows. The report, dashboard, presentation, and demo distinguish that benchmark from the matched comparison. At seven days, the small temperature difference depends on origin and row eligibility. Use MAE and RMSE for headline comparisons because the published pooled MASE scale can cross locations. [Evaluation boundary and sensitivity results](docs/FINAL_SCIENTIFIC_AUDIT.md#final-assessment-scope-review)
 
 ## Reproduce the research
 

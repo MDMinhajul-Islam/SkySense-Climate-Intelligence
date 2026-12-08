@@ -5,7 +5,7 @@ Submission date: 8 December 2026.
 ## Primary artifacts
 
 - `reports/SkySense_Climate_Intelligence_Report.pdf` — 14-page final research report.
-- [Watch the 118-second demo of Python source and measured results](https://cdn.jsdelivr.net/gh/MDMinhajul-Islam/SkySense-Climate-Intelligence@b296927137a15334f6836902691e61d8f1da0b5c/demo/SkySense_Climate_Intelligence_Final_Demo.mp4) or [download the GitHub copy](../demo/SkySense_Climate_Intelligence_Final_Demo.mp4).
+- [Watch the 118-second demo of Python source and measured results](https://cdn.jsdelivr.net/gh/MDMinhajul-Islam/SkySense-Climate-Intelligence@assessment-final-v1/demo/SkySense_Climate_Intelligence_Final_Demo.mp4) or [download the GitHub copy](../demo/SkySense_Climate_Intelligence_Final_Demo.mp4).
 - [Assessment requirement and evidence map](ASSESSMENT_CHECKLIST.md).
 - [Evaluation boundary and origin-date sensitivity check](FINAL_SCIENTIFIC_AUDIT.md#final-assessment-scope-review).
 - `notebooks/` — 14 executed notebooks.

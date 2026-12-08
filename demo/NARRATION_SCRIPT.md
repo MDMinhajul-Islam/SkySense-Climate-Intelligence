@@ -16,11 +16,11 @@ Exploration separates temperature and precipitation distributions, tracks report
 
 ## 0:40–1:05 — Forecasting models
 
-Forecast benchmarks compare persistence, rolling and statistical baselines with Ridge, Random Forest, Histogram Gradient Boosting, and a validation-weighted ensemble. Temperature and precipitation remain on separate, correctly labeled axes. Held-out temperature RMSE is 2.656 degrees Celsius at one day, 2.758 at three days, and 2.798 at seven days for the ensemble. Validation, never the test set, determines ensemble weights.
+Forecast benchmarks compare persistence, rolling and statistical baselines with Ridge, Random Forest, Histogram Gradient Boosting, and a validation-weighted ensemble. Temperature and precipitation use separate axes. The earlier per-model temperature ensemble scores are 2.656, 2.758, and 2.798 degrees at one, three, and seven days. Each model uses its available predictions. Ensemble weights come from validation.
 
 ## 1:05–1:20 — Ensemble and deep learning
 
-The one-day ensemble reduces temperature RMSE 20.1 percent against persistence, although Histogram Gradient Boosting is slightly better. On a separate 3,596-sequence population, the compact LSTM records 2.490 degrees RMSE versus 2.789 for matched persistence: a 10.7 percent reduction.
+On 11,167 shared one-day temperature test rows, the ensemble cuts persistence RMSE by 20.3 percent. Histogram Gradient Boosting still leads. On a separate 3,596-sequence population, the LSTM improves on matched persistence by 10.7 percent.
 
 ## 1:20–1:40 — Advanced research
 

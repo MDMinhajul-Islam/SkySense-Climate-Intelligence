@@ -9,6 +9,7 @@ import wave
 from pathlib import Path
 
 import imageio_ffmpeg
+import pandas as pd
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,10 +73,19 @@ def main() -> None:
         raise RuntimeError(f"Expected {expected_frames} captured frames, found {len(frames)}")
 
     comparison = (ROOT / "reports/tables/ensemble_comparison.csv").read_text(encoding="utf-8")
+    predictions = pd.read_csv(ROOT / "reports/metrics/test_predictions.csv")
+    models = ["persistence", "validation_weighted_ensemble", "hist_gradient_boosting"]
+    matched = predictions.loc[
+        predictions.target.eq("temperature_celsius") & predictions.horizon_days.eq(1)
+    ].dropna(subset=["target_value", *models])
+    rmse = matched[models].sub(matched.target_value, axis=0).pow(2).mean().pow(0.5)
+    improvement = float(100 * (1 - rmse[models[1]] / rmse[models[0]]))
     deep = json.loads((ROOT / "reports/metrics/deep_learning_metrics.json").read_text(encoding="utf-8"))
     scientific_checks = {
-        "ensemble_one_day_rmse_2_656": "2.6556915218720976" in comparison,
-        "ensemble_improvement_20_1_percent": "20.13527260035962" in comparison,
+        "earlier_per_model_rmse_2_656": "2.6556915218720976" in comparison,
+        "matched_rows_11167": len(matched) == 11167,
+        "matched_rmse": rmse.round(3).tolist() == [3.325, 2.651, 2.635],
+        "matched_improvement_20_3_percent": round(improvement, 1) == 20.3,
         "lstm_rmse_2_490": abs(deep["rmse"] - 2.4901596744631527) < 1e-10,
         "lstm_matched_persistence_rmse_2_789": abs(deep["matched_persistence"]["rmse"] - 2.7889161576612556) < 1e-10,
         "lstm_improvement_10_7_percent": abs(deep["relative_rmse_improvement_vs_matched_persistence_percent"] - 10.712279118804192) < 1e-10,
@@ -163,7 +173,7 @@ Verified from generated artifacts on 8 December 2026.
 - Subtitles: {subtitle_entries} synchronized entries from 00:00:00.000 through 00:01:58.000.
 - Narration: Windows synthetic text-to-speech; no developer voice imitation.
 - Audio quality: narration is loudness-normalized to a -16 LUFS target with a -1.5 dB true-peak ceiling.
-- One-day ensemble RMSE 2.656 °C and 20.1% reduction versus persistence were checked against `ensemble_comparison.csv`.
+- The earlier per-model one-day ensemble RMSE of 2.656 °C uses 11,335 rows. The matched section uses 11,167 shared rows with 3.325 °C persistence, 2.651 °C ensemble and 2.635 °C HistGradientBoosting RMSE. The 20.3% reduction was recalculated from the saved test predictions.
 - LSTM RMSE 2.490 °C, matched-persistence RMSE 2.789 °C, and 10.7% reduction were checked against `deep_learning_metrics.json`.
 - The LSTM narration explicitly states that it uses a separate 3,596-sequence population.
 - No operational or long-term climate-change claim is made.
