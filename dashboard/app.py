@@ -15,6 +15,7 @@ st.set_page_config(page_title="SkySense Climate Intelligence", layout="wide", in
 st.markdown("""
 <style>
 .block-container {max-width: 1360px;}
+[data-testid="stCaptionContainer"] p {color: #4a5a64;}
 @media (max-width: 640px) {
     .block-container {padding-inline: 1rem; padding-top: 4.5rem;}
     .block-container h1 {font-size: 1.85rem; overflow-wrap: anywhere;}

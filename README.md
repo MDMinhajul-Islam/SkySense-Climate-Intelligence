@@ -7,7 +7,7 @@ Md. Minhajul Islam · PM Accelerator Data Science Technical Assessment, Weather 
 This study addresses both assessment tracks. It uses the [Global Weather Repository](https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository/code) to evaluate temperature and precipitation forecasts at 1, 3, and 7 days and analyze weather, air quality, anomalies, and regional patterns.
 
 - [Final research report](reports/SkySense_Climate_Intelligence_Report.pdf)
-- [Watch the 1:58 assessment demo](https://raw.githubusercontent.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/main/demo/SkySense_Climate_Intelligence_Final_Demo.mp4) · [Silent edition](demo/SkySense_Climate_Intelligence_No_Voice.mp4) · [Narration script](demo/NARRATION_SCRIPT.md)
+- [Watch the 1:58 assessment demo](https://cdn.jsdelivr.net/gh/MDMinhajul-Islam/SkySense-Climate-Intelligence@b296927137a15334f6836902691e61d8f1da0b5c/demo/SkySense_Climate_Intelligence_Final_Demo.mp4) · [GitHub copy](demo/SkySense_Climate_Intelligence_Final_Demo.mp4) · [Silent edition](demo/SkySense_Climate_Intelligence_No_Voice.mp4) · [Narration script](demo/NARRATION_SCRIPT.md)
 - [Assessment evidence by requirement](docs/ASSESSMENT_CHECKLIST.md) · [Executed notebooks](notebooks/) · [Python source](src/skysense/) · [Measured results and figures](reports/) · [Requirements](requirements.txt)
 
 The demo shows held-out results and walks through the Python source for cleaning, temporal features, and ensemble weighting. It uses disclosed synthetic English narration and burned-in English subtitles.
@@ -96,7 +96,7 @@ tests/             data, leakage, model, interval, API, and artifact checks
 ## Deliverables
 
 - `reports/SkySense_Climate_Intelligence_Report.pdf` — final 14-page audited research report
-- [Supplementary research presentation](presentation/SkySense_Research_Presentation.pptx) — existing deck, including a historical screenshot of the earlier dashboard
+- [Supplementary research presentation](presentation/SkySense_Research_Presentation.pptx) — existing deck with an overview of the earlier dashboard
 - `docs/ASSESSMENT_CHECKLIST.md` — traceability from requested components to evidence
 - `docs/MODEL_CARD.md` and `docs/KNOWN_LIMITATIONS.md` — intended use, risks, and boundaries
 - `reports/metrics/model_metrics.csv` and `data/processed/test_predictions.parquet` — auditable measured outputs

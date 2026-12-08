@@ -29,7 +29,9 @@ Official references:
 
 The assessment viewer groups nine research topics. Forecasts and benchmarks share one section, climate and air quality share another, and geographic analysis has its own section. The report and video are the primary reviewer materials.
 
-At 390 px with browser dark appearance, the earlier sidebar rendered text as `rgb(250, 250, 250)` over a CSS-forced `rgb(238, 242, 243)` background (approximately 1.08:1 contrast). The CSS override changed the sidebar background independently of Streamlit's foreground and widget colors. The root `.streamlit/config.toml` now applies a consistent light theme to both surfaces and controls. The dashboard uses native sidebar and form components, wrapping plot headings, horizontal legends, and appropriately sized mobile page headings. [Before screenshot](evidence/mobile-before.png)
+At 390 px with browser dark appearance, the earlier sidebar rendered text as `rgb(250, 250, 250)` over a CSS-forced `rgb(238, 242, 243)` background (approximately 1.08:1 contrast). The CSS override changed the sidebar background independently of Streamlit's foreground and widget colors. The root `.streamlit/config.toml` applies a consistent light theme to both surfaces and controls. The dashboard uses native sidebar and form components, wrapping plot headings, horizontal legends, and mobile page headings. [Before screenshot](evidence/mobile-before.png) · [After theme screenshot](evidence/mobile-after.png)
+
+An unauthenticated Edge session opened all nine sections. The layout and sidebar were checked at 320, 390, 430, 768, and 1440 px in both browser appearances. Navigation text was `rgb(24, 40, 51)` on `rgb(238, 242, 245)` throughout, and the page showed no horizontal document overflow in those checks. The session also changed the weather variable, opened held-out predictions and the air quality analysis, selected SHAP, and completed downloads of the report, presentation and metrics CSV.
 
 ## Initial deployment verification
 
