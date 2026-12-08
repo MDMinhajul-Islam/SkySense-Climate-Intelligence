@@ -1,4 +1,6 @@
-# 100-second demo script
+# Archived rehearsal outline
+
+The submitted video uses the developer's original voice. [Watch the submitted demo](https://drive.google.com/file/d/1kpdYR836X_dR9r0k6W3hbyUyYlGuF9k6/view?usp=sharing)
 
 1. **0–10 s — Research overview.** State the question: can leakage-safe global models beat transparent persistence baselines? Point to the checksum-pinned version 1106 snapshot and retrospective-use label.
 2. **10–22 s — Dataset & quality.** Show 170,928 raw rows, 170,511 cleaned rows, 490 locations, 417 repeated intraday snapshots consolidated, 19 range violations set missing, and zero unmapped continent rows.

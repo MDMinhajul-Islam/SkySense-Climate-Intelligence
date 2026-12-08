@@ -2,116 +2,200 @@
 
 [![CI](https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/actions/workflows/ci.yml)
 
-Md. Minhajul Islam · PM Accelerator Data Science Technical Assessment, Weather Trend Forecasting
+**Md. Minhajul Islam** · Independent PM Accelerator Weather Trend Forecasting assessment, covering Basic and Advanced Data Science.
 
-This study addresses both assessment tracks. It uses the [Global Weather Repository](https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository/code) to evaluate temperature and precipitation forecasts at 1, 3, and 7 days and analyze weather, air quality, anomalies, and regional patterns.
+SkySense studies whether calendar-aligned weather history can improve temperature and precipitation forecasts at 1-, 3-, and 7-day horizons. It compares fitted models and a validation-weighted ensemble with simple baselines, examines how results change across horizons and evaluation populations, and explores seasonal, geographical, and air-quality patterns in the same source.
 
-- [Final research report](reports/SkySense_Climate_Intelligence_Report.pdf)
-- [Watch the 1:58 assessment demo](https://cdn.jsdelivr.net/gh/MDMinhajul-Islam/SkySense-Climate-Intelligence@assessment-final-v1/demo/SkySense_Climate_Intelligence_Final_Demo.mp4) · [GitHub copy](demo/SkySense_Climate_Intelligence_Final_Demo.mp4) · [Silent edition](demo/SkySense_Climate_Intelligence_No_Voice.mp4) · [Narration script](demo/NARRATION_SCRIPT.md)
-- [Assessment evidence by requirement](docs/ASSESSMENT_CHECKLIST.md) · [Executed notebooks](notebooks/) · [Python source](src/skysense/) · [Measured results and figures](reports/) · [Requirements](requirements.txt)
+## Research deliverables
 
-The demo shows held-out results and walks through the Python source for cleaning, temporal features, and ensemble weighting. It uses disclosed synthetic English narration and burned-in English subtitles.
+| Start here | What it contains |
+|---|---|
+| [Final research report](reports/SkySense_Climate_Intelligence_Report.pdf) | Study design, measured results, figures, and limitations |
+| [Research presentation](presentation/SkySense_Research_Presentation.pptx) | A concise walkthrough of the study |
+| [Original developer-voice demo](https://drive.google.com/file/d/1kpdYR836X_dR9r0k6W3hbyUyYlGuF9k6/view?usp=sharing) | Submitted demonstration of the source code and results |
+| [Executed notebooks](notebooks/) · [Measured metrics](reports/metrics/model_metrics.csv) · [Saved test predictions](reports/metrics/test_predictions.csv) | Inspection and independent metric checks |
+| [Scientific audit](docs/FINAL_SCIENTIFIC_AUDIT.md) · [Assessment evidence](docs/ASSESSMENT_CHECKLIST.md) | Matched-population evaluation, sensitivity analysis, and traceability |
+| [Optional live dashboard](https://skysense-climate-intelligence.streamlit.app/) | Interactive view of published reviewer artifacts |
 
-## Snapshot and headline results
+## Dataset
 
-The verified local snapshot is Kaggle dataset version **1106** (last updated 13 October 2026). It contains 170,928 source rows and 41 columns, covering 490 coordinate-level locations and 211 country/territory labels from 16 May 2024 through 13 October 2026. Cleaning retains 170,511 latest-per-location-date observations, consolidates 417 repeated intraday snapshots, converts 19 physical-range violations to missing values, and maps all retained rows to a continent after reviewed country-label normalization. The raw CSV is excluded from Git; its SHA-256 is `be39946635a451996421eaaacfba0d0b5727c6a599f3a57566f79ec2ac8ecb56`.
+The checksum-pinned [Global Weather Repository](https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository) snapshot is **Kaggle version 1106**, updated 13 October 2026. It contains **170,928 observations**, **41 fields**, **490 coordinate-level locations**, and **211 source country or territory labels** from **16 May 2024 to 13 October 2026**. Country labels are source categories and location coverage is uneven. The raw CSV is excluded from Git.
 
-On the held-out temporal test period, the strongest temperature models achieve:
+```text
+GlobalWeatherRepository.csv
+SHA-256 be39946635a451996421eaaacfba0d0b5727c6a599f3a57566f79ec2ac8ecb56
+```
 
-| Horizon | Best model | MAE (°C) | RMSE (°C) | R² |
-|---:|---|---:|---:|---:|
-| 1 day | HistGradientBoosting | 1.635 | 2.636 | 0.860 |
-| 3 days | Validation-weighted ensemble | 1.758 | 2.758 | 0.847 |
-| 7 days | Validation-weighted ensemble | 1.822 | 2.798 | 0.843 |
+Cleaning retained **170,511** latest-per-location-date snapshots, consolidated **417** repeated intraday snapshots, and set **19** physical-range violations to missing. The [dataset profile](reports/tables/dataset_profile.json), [data dictionary](docs/DATA_DICTIONARY.md), and [cleaning audit](reports/tables/cleaning_report.json) record provenance, schema, and exclusions.
 
-On 11,167 shared one-day temperature test rows, the ensemble achieved 2.651 °C RMSE, a 20.3% reduction from persistence at 3.325 °C. HistGradientBoosting was slightly better at 2.635 °C on those same rows. On the published full ensemble population, the nominal 90% conformal interval covered 90.1% of observations. The one-day precipitation ensemble had 1.073 mm RMSE and 0.535 rain-occurrence F1. The supplementary LSTM reached 2.490 °C RMSE versus 2.789 °C for matched persistence on a separate 60-location sequence population.
+## Methods
 
-These are retrospective target-date scores. The earlier per-model benchmark reports 2.656 °C for the one-day ensemble on 11,335 rows. The report, dashboard, presentation, and demo distinguish that benchmark from the matched comparison. At seven days, the small temperature difference depends on origin and row eligibility. Use MAE and RMSE for headline comparisons because the published pooled MASE scale can cross locations. [Evaluation boundary and sensitivity results](docs/FINAL_SCIENTIFIC_AUDIT.md#final-assessment-scope-review)
+- **Cleaning and exploration.** Parse `last_updated` as the API update timestamp, validate coordinates and physical ranges, and retain the latest observation for each location and date. Explore temperature, precipitation, coverage, and correlations. Seasonal location-level MAD and multivariate Isolation Forest identify candidate anomalies.
+- **Features and fitting.** Join lags by location and calendar date and shift rolling windows before aggregation. Use chronological target-date partitions with 60 days for validation followed by 60 days for test. Exclude missing targets. Fit median imputation on training rows and standardize Ridge inputs using training statistics.
+- **Forecasting and evaluation.** Compare persistence and rolling mean with Ridge, Random Forest, and HistGradientBoosting. ETS and ARIMA are separate single-location experiments. Validation RMSE determines model selection and inverse-RMSE ensemble weights. Validation residuals calibrate split-conformal intervals. Compare MAE and RMSE within each target and report rain-occurrence metrics separately.
+- **Advanced analysis.** Describe monthly and geographical variation, compare pooled and within-location weather–pollutant correlations, map sampled locations, and use validation permutation importance and SHAP to describe fitted model behavior.
 
-## Reproduce the research
+## Results
 
-Python 3.10 is recommended. Commands below assume PowerShell from the repository root.
+### One-day temperature on 11,167 shared test rows
+
+| Model | RMSE (°C) |
+|---|---:|
+| Persistence | 3.325 |
+| Validation-weighted ensemble | 2.651 |
+| HistGradientBoosting | 2.635 |
+
+The ensemble reduced RMSE by **20.3%** relative to persistence. HistGradientBoosting had the lowest RMSE in this comparison. The earlier **per-model** ensemble benchmark used 11,335 rows and recorded 2.656 °C RMSE. The nominal 90% interval covered 90.1% of that ensemble population. [Matched and origin-date analyses](docs/FINAL_SCIENTIFIC_AUDIT.md#final-assessment-scope-review)
+
+### One-day precipitation and supplementary LSTM
+
+| Evaluation population | Result |
+|---|---|
+| Precipitation ensemble, published per-model benchmark | 1.073 mm RMSE and 0.535 rain-occurrence F1 |
+| One-day temperature LSTM, separate 60-location sequence population | 2.490 °C RMSE vs 2.789 °C for persistence on the same sequences |
+
+See the [validation-selected test results](reports/metrics/validation_selected_test_performance.csv) for the remaining horizons and the [LSTM metrics](reports/metrics/deep_learning_metrics.json) for its distinct population and baseline.
+
+## Research figures
+
+![Observed temperature and positive precipitation distributions](reports/figures/temperature_precipitation_distributions.png)
+
+| Figure | Reading guide |
+|---|---|
+| [Held-out temperature forecast](reports/figures/heldout_temperature_forecast.png) | Inspect a retrospective forecast and its interval |
+| [Temperature model comparison](reports/figures/temperature_rmse_by_horizon.png) · [Precipitation model comparison](reports/figures/precip_mm_rmse_by_horizon.png) | Earlier per-model RMSE by horizon on separate unit scales |
+| [Permutation importance](reports/figures/feature_importance.png) · [SHAP importance](reports/figures/shap_feature_importance.png) | Compare complementary views of feature contribution |
+| [Global temperature map](reports/figures/global_temperature_map.png) | Show sampled locations and uneven geographic coverage |
+
+## Quick reviewer mode
+
+The report, executed notebooks, and measured metrics above can be opened directly on GitHub. The dashboard can run from tracked artifacts without the raw CSV, generated Parquet files, or model fitting. Its weather and anomaly samples are meant for inspection. Recalculate reported scores from the published predictions. [Reviewer artifact manifest](reports/reviewer/manifest.json)
+
+Install [Git](https://git-scm.com/install/) and [Python 3.10](https://www.python.org/downloads/), the version used for the verified run and CI. From a terminal:
+
+```bash
+git clone https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence.git
+cd SkySense-Climate-Intelligence
+```
+
+**Windows PowerShell**
 
 ```powershell
 py -3.10 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+```
+
+If activation is unavailable, invoke `.\.venv\Scripts\python.exe` in place of `python` in the commands below.
+
+**Linux or macOS**
+
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+```
+
+**All platforms, from the repository root**
+
+```bash
 python -m pip install -r requirements.txt
 python -m pip install -e .
-python scripts\download_dataset.py
-python -m skysense.pipeline --config configs\fast.json
-python scripts\run_deep_learning.py --config configs\fast.json
-python scripts\run_explainability.py
-python scripts\refresh_audit_artifacts.py
-python scripts\generate_notebooks.py
-python scripts\generate_report.py
-python scripts\generate_documentation.py
+python -m pip check
+python -c "import skysense; from api.main import app; print(app.title)"
+python -m pytest --cov=skysense --cov-report=term-missing
+python -m streamlit run dashboard/app.py --server.address 127.0.0.1
+```
+
+Open `http://127.0.0.1:8501`. The sidebar reports “Published lightweight reviewer mode” on a clean clone. Windows and Linux have verification evidence. On macOS, the same commands apply subject to availability of the pinned dependency builds for the machine's architecture.
+
+## Full research mode
+
+From the activated environment, obtain `GlobalWeatherRepository.csv` from [Kaggle version 1106](https://www.kaggle.com/api/v1/datasets/download/nelgiriyewithana/global-weather-repository/GlobalWeatherRepository.csv?datasetVersionNumber=1106). These commands preserve any existing raw CSV and download only when the file is absent.
+
+```powershell
+if (!(Test-Path data/raw/GlobalWeatherRepository.csv)) {
+    curl.exe --fail --location --output data/raw/GlobalWeatherRepository.csv 'https://www.kaggle.com/api/v1/datasets/download/nelgiriyewithana/global-weather-repository/GlobalWeatherRepository.csv?datasetVersionNumber=1106'
+}
+```
+
+On Linux or macOS:
+
+```bash
+if [ ! -e data/raw/GlobalWeatherRepository.csv ]; then
+    curl --fail --location --output data/raw/GlobalWeatherRepository.csv 'https://www.kaggle.com/api/v1/datasets/download/nelgiriyewithana/global-weather-repository/GlobalWeatherRepository.csv?datasetVersionNumber=1106'
+fi
+```
+
+Verify the bytes on every platform before training:
+
+```bash
+python -c "from hashlib import sha256; from pathlib import Path; actual=sha256(Path('data/raw/GlobalWeatherRepository.csv').read_bytes()).hexdigest(); print(actual); assert actual=='be39946635a451996421eaaacfba0d0b5727c6a599f3a57566f79ec2ac8ecb56', 'Unexpected dataset snapshot'"
+```
+
+`python scripts/download_dataset.py` uses the unversioned file endpoint and can fetch a newer snapshot. Run the same checksum check after acquisition. If the pinned bytes are unavailable, use the committed reviewer evidence for this study and report any later run as a different data snapshot.
+
+```bash
+python -m skysense.pipeline --config configs/fast.json
+python scripts/run_deep_learning.py --config configs/fast.json
+python scripts/run_explainability.py
+python scripts/refresh_audit_artifacts.py
+python scripts/generate_notebooks.py
+python scripts/generate_report.py
 python -m pytest --cov=skysense --cov-report=term-missing
 ```
 
-`configs/fast.json` reproduces the assessed run on ordinary hardware. `configs/research.json` increases model/search budgets. All random components use seed 42, training-only preprocessing, calendar-aligned lag construction, and date-based validation/test boundaries.
+The pipeline performs validation, cleaning, feature engineering, model fitting, evaluation, and the tabular advanced analyses. The next commands run the supplementary LSTM, produce SHAP artifacts, refresh reviewer evidence, execute the notebooks, and generate the report. Run from the repository root so notebook paths resolve. Use a separate clone for reruns that regenerate tracked outputs.
 
-## Methods and advanced analyses
+The assessed configuration is `configs/fast.json`. Tree fitting, feature generation, statistical fitting, and explanation are the main work stages. As a planning estimate, use a multicore CPU, 16 GB RAM, and several GB of free disk for dependencies and generated artifacts. The published LSTM ran on CPU. Runtime varies with hardware and package builds. Full retraining was outside the clean-clone check. [Reproducibility record](docs/REPRODUCIBILITY.md)
 
-The pipeline parses the source `last_updated` timestamp and keeps the latest record for each location and calendar date. Physically invalid values become missing, missing forecast targets are excluded, and global forecasts use train-fitted median imputation. Ridge also uses train-fitted standardization. Calendar-aligned features prevent missing dates from becoming false lags, and rolling windows exclude future observations. Target dates reserve the final 60 days for test and the prior 60 days for validation.
+## Notebook guide
 
-Persistence and a rolling mean provide basic baselines. Ridge, Random Forest, and HistGradientBoosting share target-specific global test populations. Validation RMSE determines model selection and ensemble weights, while validation residuals calibrate prediction intervals. ETS and ARIMA are separate single-location experiments. The compact LSTM is supplementary and uses its own matched baseline.
+The notebooks are executed views of the pipeline artifacts. The order below matches the notebook generator.
 
-The notebooks cover temperature and precipitation distributions, trends and correlations, robust seasonal outliers and Isolation Forest, continental seasonality, weather–pollutant associations, permutation importance and SHAP, and country and continent comparisons with mapped sampling locations.
+| Notebook | Purpose |
+|---|---|
+| [01 Data understanding](notebooks/01_data_understanding.ipynb) | Scope, schema, coverage, and provenance |
+| [02 Data cleaning](notebooks/02_data_cleaning.ipynb) | Validations, missingness, and snapshot consolidation |
+| [03 Exploratory data analysis](notebooks/03_exploratory_data_analysis.ipynb) | Weather distributions and descriptive statistics |
+| [04 Anomaly detection](notebooks/04_anomaly_detection.ipynb) | Seasonal MAD and Isolation Forest evidence |
+| [05 Feature engineering](notebooks/05_feature_engineering.ipynb) | Calendar lags, rolling features, and feature manifest |
+| [06 Baselines and statistics](notebooks/06_baseline_and_statistical_models.ipynb) | Persistence, rolling history, ETS, and ARIMA |
+| [07 Machine learning forecasting](notebooks/07_machine_learning_forecasting.ipynb) | Ridge, Random Forest, and HistGradientBoosting |
+| [08 Deep learning forecasting](notebooks/08_deep_learning_forecasting.ipynb) | Supplementary LSTM with a matched baseline |
+| [09 Ensemble forecasting](notebooks/09_ensemble_forecasting.ipynb) | Validation weighting and interval evidence |
+| [10 Model evaluation](notebooks/10_model_evaluation.ipynb) | Target-specific test metrics |
+| [11 Climate analysis](notebooks/11_climate_analysis.ipynb) | Available-period seasonality |
+| [12 Environmental analysis](notebooks/12_environmental_analysis.ipynb) | Weather and air-quality associations |
+| [13 Geospatial analysis](notebooks/13_geospatial_analysis.ipynb) | Location maps and geographic comparisons |
+| [14 Explainability](notebooks/14_explainable_ai.ipynb) | Permutation importance and SHAP summaries |
 
-## Optional dashboard
-
-The [optional research viewer](https://skysense-climate-intelligence.streamlit.app/) reads tracked reviewer artifacts. The report, notebooks and measured results are available directly from this repository.
-
-```powershell
-streamlit run dashboard\app.py
-```
-
-A clean clone uses tracked reviewer samples and predictions. A full local research run can also use the generated Parquet files. [Deployment notes](docs/LIVE_DEPLOYMENT.md)
-
-## Repository map
+## Repository structure
 
 ```text
-data/raw/          excluded source CSV
-data/processed/    generated Parquet datasets and predictions
-data/external/     optional external inputs
-src/skysense/      reusable data, features, models, evaluation, and analysis code
-scripts/           acquisition and reproducible build entry points
-notebooks/         14 executed research notebooks
-models/            local fitted estimators and portable metadata
-experiments/       lightweight run manifests
-reports/           metrics, figures, Markdown, and final PDF report
-docs/              methodology, model card, data dictionary, and audit trail
-dashboard/         Streamlit research explorer
-tests/             data, leakage, model, interval, API, and artifact checks
+src/skysense/     research pipeline, features, models, and evaluation
+scripts/          dataset acquisition and research artifact builders
+configs/          experiment configuration
+notebooks/        executed Jupyter notebooks
+reports/          report, figures, metrics, audit tables, reviewer artifacts
+experiments/      experiment and feature manifests
+models/           tracked model metadata and ignored fitted binaries
+presentation/     research slides
+tests/            data, features, evaluation, artifact and interface tests
+docs/             methodology, scientific audit and reproduction notes
+dashboard/       optional research viewer
+api/             optional interface
+data/            local raw and generated data paths
 ```
 
-## Methodological guardrails
+## Testing and scientific limits
 
-- `last_updated` is an API update/snapshot timestamp. Rows are not mislabeled as daily averages, maxima, minima, or precipitation totals.
-- Features for a prediction origin use only information available at or before that origin. Lags are calendar-aligned, so missing dates cannot silently become false one-day lags.
-- Hyperparameters and ensemble weights are selected on the validation period only. The final test period is used once for reporting.
-- Metrics include negative-temperature-safe MAE/RMSE/R²/MASE and precipitation occurrence scores; MAPE is not used for temperature.
-- Conformal intervals are calibrated on validation residuals. Their empirical coverage is reported rather than assumed.
-- Global pooled environmental correlations are paired with within-location analyses; neither is presented as causal evidence.
+The suite covers data validation, calendar-safe features, split separation, model evaluation, report artifacts, and clean reviewer artifact loading. The audit documents where matched-prediction samples differ from per-model observations and records the forecast-origin sensitivity check. [Latest CI](https://github.com/MDMinhajul-Islam/SkySense-Climate-Intelligence/actions/workflows/ci.yml) · [Verification record](docs/REPRODUCIBILITY.md)
 
-## Deliverables
+- `last_updated` records when the API snapshot was updated. Snapshot measurements may differ from daily means or extremes, and precipitation is the supplied snapshot value rather than a confirmed daily total.
+- Approximately 29 months of uneven location coverage support seasonal and available-period weather analysis. Long-term climate attribution needs more evidence. Weather–pollutant correlations are observational and anomaly flags have no ground-truth labels.
+- Forecast scores come from retrospective evaluation. Early test origins can overlap the validation window because partitions use target dates. Pooled MASE can compare successive targets across locations, so the headline comparison uses RMSE on matched rows. [Limitations and sensitivity](docs/FINAL_SCIENTIFIC_AUDIT.md#final-assessment-scope-review)
 
-- `reports/SkySense_Climate_Intelligence_Report.pdf` — final 14-page audited research report
-- [Supplementary research presentation](presentation/SkySense_Research_Presentation.pptx) — existing deck with an overview of the earlier dashboard
-- `docs/ASSESSMENT_CHECKLIST.md` — traceability from requested components to evidence
-- `docs/MODEL_CARD.md` and `docs/KNOWN_LIMITATIONS.md` — intended use, risks, and boundaries
-- `reports/metrics/model_metrics.csv` and `data/processed/test_predictions.parquet` — auditable measured outputs
-- `demo/SkySense_Climate_Intelligence_Final_Demo.mp4` — verified 118-second narrated assessment demonstration with synthetic voice and English subtitles
-- `demo/SkySense_Climate_Intelligence_No_Voice.mp4` — synchronized voice-over-free assessment demonstration
-- `demo/VIDEO_VERIFICATION.md` — encoding, timing, evidence, and scientific-accuracy checks for both videos
+## License and attribution
 
-## Limitations and responsible use
+Code is licensed under [MIT](LICENSE). Dataset use and redistribution follow the [Kaggle source terms](https://www.kaggle.com/datasets/nelgiriyewithana/global-weather-repository). Forecasting, SHAP, and anomaly-detection references are listed in the [research report](reports/SkySense_Climate_Intelligence_Report.md#references).
 
-This is research software built from heterogeneous API snapshots, not a calibrated meteorological observing network. Geographic coverage is uneven; 17 one-row translated country/city pairings remain source-quality review flags even though continent mapping is complete; extreme rainfall is sparse; and apparent climate or air-quality relationships may reflect location, season, measurement, or sampling effects. The system must not be used for life-safety warnings, emergency management, agriculture, insurance, or other consequential decisions without authoritative data, operational validation, monitoring, and domain review.
-
-The project was prepared as an independent assessment connected to [PM Accelerator](https://www.pmaccelerator.io/). No sponsorship, ownership, or endorsement is implied.
-
-## License
-
-Code is released under the MIT License. Dataset use remains subject to the source dataset's terms and provenance.
+This is an independent submission for the PM Accelerator assessment. PMA Kids describes its mission as breaking down financial barriers and achieving educational fairness. The project has no institutional endorsement. [PM Accelerator](https://www.pmaccelerator.io/)

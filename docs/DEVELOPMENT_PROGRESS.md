@@ -10,5 +10,5 @@
 - [x] Streamlit dashboard and FastAPI interface
 - [x] Streamlit localhost smoke test (`200 ok`)
 - [x] Report, 14 executed notebooks, and 20-slide validated presentation
-- [x] 13 automated tests passing; 40% package coverage, 91–93% on feature/model cores
+- [x] Automated tests and clean-clone verification recorded in [Reproducibility](REPRODUCIBILITY.md)
 - [x] Published to GitHub with a clean three-part local/remote history

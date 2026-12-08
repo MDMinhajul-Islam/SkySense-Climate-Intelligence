@@ -2,7 +2,7 @@
 
 Generated from the verified 2026-12-08 research run. Numerical claims trace to artifacts under `reports/`.
 
-Primary regression metrics are MAE, RMSE, MSE, R2, SMAPE and MASE. Precipitation also reports occurrence precision, recall and F1 after thresholding predicted amounts. Temperature MAPE is intentionally omitted. Charts separate temperature (°C) from precipitation (mm); no unit-bearing axis mixes targets. Global models share target populations per task. Statistical location results retain a separate partition label. `validation_selected_test_performance.csv` is the confirmatory selection table; `exploratory_best_test_models_by_task.csv` is descriptive only.
+Primary regression metrics are MAE, RMSE, MSE, R², SMAPE and MASE. Precipitation also reports occurrence precision, recall and F1 after thresholding predicted amounts. The temperature evaluation excludes MAPE. Temperature (°C) and precipitation (mm) charts use separate scales. Global models start from the same target-date partition, but scores use each model’s finite predictions. Statistical location results use a separate partition. The [validation-selected table](../reports/metrics/validation_selected_test_performance.csv) records selection on validation data. The [exploratory table](../reports/metrics/exploratory_best_test_models_by_task.csv) describes observed test minima.
 
 | target | horizon_days | model | n | mae | rmse | r2 | mase |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -13,4 +13,4 @@ Primary regression metrics are MAE, RMSE, MSE, R2, SMAPE and MASE. Precipitation
 | temperature_celsius | 3 | validation_weighted_ensemble | 11360 | 1.758 | 2.758 | 0.847 | 0.176 |
 | temperature_celsius | 7 | validation_weighted_ensemble | 11360 | 1.822 | 2.798 | 0.843 | 0.182 |
 
-At one day, the temperature ensemble reduces RMSE 20.1% versus persistence but trails HistGradientBoosting by 0.76%. At three and seven days its gains over HistGradientBoosting are 0.10% and 0.17%. The LSTM records 2.490 °C RMSE versus matched persistence at 2.789 °C on 3,596 sequence examples (10.7% lower); this population is not the global tabular test.
+On 11,167 shared one-day temperature rows, the ensemble reached 2.651 °C RMSE versus 3.325 °C for persistence, a 20.3% reduction. HistGradientBoosting led at 2.635 °C. The table above retains the earlier per-model results, including the 2.636 °C one-day HistGradientBoosting score. The supplementary LSTM reached 2.490 °C RMSE versus 2.789 °C for matched persistence on a separate 3,596-sequence test population. [Evaluation boundary and sensitivity](FINAL_SCIENTIFIC_AUDIT.md#final-assessment-scope-review)
